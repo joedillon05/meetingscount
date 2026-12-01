@@ -87,6 +87,32 @@ someone says a text never came.
 Expect about a cent per message segment and a few dollars a month for the
 number, at Twilio's current prices. A confirmation ask is two segments.
 
+### Check-out reminders
+
+Fifteen minutes before a meeting ends, the app texts anyone checked in who
+has not checked out (`app/reminders.py`). It checks every minute, but only
+while the machine is awake, and `fly.toml` lets the machine suspend when
+nobody is using the site. Someone checks in, puts the phone away, the machine
+goes to sleep, and the reminder never goes. Pick one:
+
+- **An outside scheduler** (cron-job.org, a GitHub Actions schedule, or any
+  cron you already have) calls the app every minute or two. Set a secret and
+  point the scheduler at it:
+
+  ```bash
+  fly secrets set MC_CRON_SECRET=$(openssl rand -hex 32)
+  curl -fsS -X POST https://app.actionscountplus.com/api/reminders/run \
+       -H "Authorization: Bearer $MC_CRON_SECRET"
+  ```
+
+  The request wakes the machine and sends whatever is due. Without
+  `MC_CRON_SECRET` the endpoint answers 404.
+- **Keep a machine awake**: `min_machines_running = 1` in `fly.toml`. Simpler,
+  and the machine runs (and bills) all the time.
+
+A late pass still sends a reminder up to the meeting's end and never after,
+and each check-in gets one at most, so calling it often is harmless.
+
 ### Checking the numbers people are asked at (Twilio Lookup)
 
 With the same three secrets set, every number a participant gives for

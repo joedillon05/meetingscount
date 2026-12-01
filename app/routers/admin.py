@@ -1,6 +1,7 @@
 """County admin: stats, audit log search, retention job, demo seeding."""
 from __future__ import annotations
 
+import hmac
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 
@@ -8,7 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .. import retention, reviewing
+from .. import reminders, retention, reviewing
 from ..auth import audit, end_all_sessions, require, scope_to_county
 from ..config import settings
 from ..db import get_db
@@ -74,6 +75,25 @@ def run_retention(request: Request, db: Session = Depends(get_db),
     runs the same purge on its own; see app/retention.py.
     """
     return retention.purge_pins(db, by=user, detail="by hand from the dashboard")
+
+
+@router.post("/reminders/run")
+def run_reminders(request: Request):
+    """
+    Send the check-out reminders due now. For an outside scheduler, so a
+    suspended machine wakes up to send them: call it every minute or two with
+    "Authorization: Bearer $MC_CRON_SECRET". Off (404) while that is unset.
+    """
+    secret = settings.CRON_SECRET
+    if not secret:
+        raise HTTPException(404, "not found")
+    given = request.headers.get("authorization", "")
+    if not hmac.compare_digest(given.encode(), f"Bearer {secret}".encode()):
+        raise HTTPException(401, "a valid scheduler secret is required")
+    out = reminders.run_once()
+    if out is None:
+        raise HTTPException(500, "the reminder pass failed; see the server log")
+    return out
 
 
 @router.get("/ops/checkins")

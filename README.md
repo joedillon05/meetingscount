@@ -35,7 +35,7 @@ participants. Each page remembers its own person, so being Aisha on the phone
 page never changes who you are on the dashboard.
 
 ```bash
-python -m pytest                    # 172 tests
+python -m pytest                    # 228 tests
 ```
 
 ### With Postgres, the way production runs
@@ -137,6 +137,18 @@ through on one laptop. A demo with Twilio set up texts only the numbers in
 its code or link on screen. Every text is logged in `sms_log` with the link token
 blanked out, and a county admin reads that log, and sends a test text, from
 the dashboard's **Texts** page. The Twilio side is in `DEPLOY.md`.
+
+### Check-out reminders
+
+Fifteen minutes before a meeting ends, anyone checked in to it who has not
+checked out gets one text: the meeting, when it ends, and a link to the app.
+A missing check-out is the commonest warning on the dashboard, and it is
+nearly always someone who forgot. `app/reminders.py` runs every minute while
+the app is awake. Each check-in gets at most one, claimed in the database
+before it is sent; nothing goes once the meeting has ended, to a rejected
+attempt, to someone who checked in inside the last 15 minutes, or to a
+number that replied STOP. A machine that sleeps between requests needs an
+outside scheduler to wake it; see "Check-out reminders" in `DEPLOY.md`.
 
 ## The meeting directory
 

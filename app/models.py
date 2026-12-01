@@ -338,6 +338,10 @@ class CheckIn(Base):
     checked_out_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     checkout_lat: Mapped[float | None] = mapped_column(Float)
     checkout_lng: Mapped[float | None] = mapped_column(Float)
+    # When the "remember to check out" text was claimed for this check-in.
+    # Set once, before sending, so nobody gets the reminder twice. See
+    # app/reminders.py.
+    checkout_reminded_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
 
     ip: Mapped[str | None] = mapped_column(String(64))
     user_agent: Mapped[str | None] = mapped_column(String(300))
@@ -459,7 +463,7 @@ class SmsLog(Base):
     county_id: Mapped[int | None] = mapped_column(ForeignKey("counties.id"), index=True)
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), index=True)
     to_phone: Mapped[str] = mapped_column(String(32), index=True)
-    purpose: Mapped[str] = mapped_column(String(32))      # login_code, ask, receipt, answer, welcome
+    purpose: Mapped[str] = mapped_column(String(32))      # login_code, ask, receipt, answer, welcome, checkout_reminder
     body: Mapped[str] = mapped_column(String(600))
     status: Mapped[str] = mapped_column(String(16))       # queued, sent, delivered, failed, skipped
     provider_sid: Mapped[str | None] = mapped_column(String(64), index=True)

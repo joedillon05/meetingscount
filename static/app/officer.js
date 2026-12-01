@@ -898,7 +898,7 @@ const TEXT_STATUS = {
 };
 const TEXT_PURPOSE = {
   login_code: 'Sign-in code', ask: 'Ask to confirm', receipt: 'Check-out receipt',
-  answer: 'Answer to the participant', welcome: 'Opt-in notice', test: 'Test',
+  answer: 'Answer to the participant', welcome: 'Opt-in notice', checkout_reminder: 'Check-out reminder', test: 'Test',
   share: 'Log sent to someone', moved: 'Account ready (moved over)',
 };
 

@@ -92,8 +92,9 @@ def code_text(code: str, minutes: int) -> str:
 
 
 def welcome_text() -> str:
-    return (f"{BRAND} will text you sign-in codes and answers from people you ask to "
-            "confirm a check-in. Reply STOP to opt out, HELP for help. Message and data rates "
+    return (f"{BRAND} will text you sign-in codes, a reminder if you have not checked out "
+            "near a meeting's end, and answers from people you ask to confirm a check-in. "
+            "Reply STOP to opt out, HELP for help. Message and data rates "
             "may apply.")
 
 
@@ -142,6 +143,13 @@ def ask_text(participant: str, meeting: str, when: str, link: str) -> str:
 def receipt_text(meeting: str, out_at: str, confirmer: str) -> str:
     return (f"{BRAND}: you checked out of {meeting} at {out_at}. We texted "
             f"{first_name(confirmer)} to confirm you were there.")
+
+
+def checkout_reminder_text(meeting: str, ends: str, url: str | None = None) -> str:
+    name = meeting if len(meeting) <= 60 else meeting[:57].rstrip() + "..."
+    where = f": {url}" if url else ""
+    return (f"{BRAND}: {name} ends at {ends}. Remember to check out in the app before you "
+            f"leave{where}\nReply STOP to opt out.")
 
 
 def answer_text(confirmer: str, meeting: str, yes: bool) -> str:

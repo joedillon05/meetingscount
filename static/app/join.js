@@ -62,7 +62,7 @@ function renderProfile(saved = {}) {
       <p class="err" id="err" role="alert" hidden></p>
       <button class="btn block big" type="submit">Text me a code</button>
     </form>
-    <p class="fine">We text a six-digit code to prove the number is yours. Sign-in codes and confirmation replies come by text too. Reply STOP to any of them to stop.</p>
+    <p class="fine">We text a six-digit code to prove the number is yours. Sign-in codes, check-out reminders and confirmation replies come by text too. Reply STOP to any of them to stop.</p>
     <p class="fine center">Already have a profile? <a href="/">Sign in</a></p>
   </main>`;
   $('#name').focus();

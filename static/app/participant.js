@@ -1530,7 +1530,7 @@ function renderConsent() {
       <li>${icon('shield')}<div><b>You can see and question everything</b>
         <p>Every result comes with its reasons. You can add a note to any of them, and a person reviews anything unclear before it affects you.</p></div></li>
       <li>${icon('inbox')}<div><b>Texts, only about your check-ins</b>
-        <p>A sign-in code when you ask for one, and a text when someone you chose confirms you were at a meeting. Reply STOP to any of them to stop.</p></div></li>
+        <p>A sign-in code when you ask for one, a reminder 15 minutes before a meeting ends if you haven't checked out, and a text when someone you chose confirms you were at a meeting. Reply STOP to any of them to stop.</p></div></li>
       <li>${icon('list')}<div><b>Meetings you add, and your log</b>
         <p>A meeting that isn't on the list can be added, for now or for later this week. It counts, and your log marks it as added by you, with where it is. Your log goes to anyone else only if you send it, by text or email, and you can stop sharing any time.</p></div></li>
     </ol>

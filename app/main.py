@@ -32,7 +32,7 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import retention
+from . import reminders, retention
 from .config import settings
 from .db import create_all
 from .routers import (
@@ -64,10 +64,13 @@ async def lifespan(_app: FastAPI):
     # of days. This is what makes that true without anyone remembering to
     # press a button: a pass now, then every few hours while the app is up.
     purge = asyncio.create_task(retention.loop())
+    # "Remember to check out" texts, 15 minutes before a meeting ends.
+    remind = asyncio.create_task(reminders.loop())
     try:
         yield
     finally:
         purge.cancel()
+        remind.cancel()
 
 
 IS_PRODUCTION = os.environ.get("MC_ENV") == "production"

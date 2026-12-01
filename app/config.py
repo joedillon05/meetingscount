@@ -103,6 +103,12 @@ class Settings:
     # is right for local development and wrong behind a proxy.
     PUBLIC_URL: str = os.environ.get("MC_PUBLIC_URL", "").rstrip("/")
 
+    # A shared secret for an outside scheduler to call POST /api/reminders/run
+    # with "Authorization: Bearer <secret>". The app sends check-out reminders
+    # on its own every minute while it is awake; this is what wakes a machine
+    # that has been suspended. Empty turns the endpoint off.
+    CRON_SECRET: str = os.environ.get("MC_CRON_SECRET", "")
+
     # Older addresses whose pages forward to PUBLIC_URL, comma separated. The
     # app moved from actionscountplus.com to app.actionscountplus.com; the bare
     # domain forwards until it gets a homepage of its own.
