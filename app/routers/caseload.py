@@ -102,7 +102,7 @@ def participant_detail(participant_id: int, request: Request, db: Session = Depe
         d["review_state"] = st.state
         d["disputes"] = [reviewing.note_out(n) for n in st.notes]
         timeline.append(d)
-    confirming.attach(db, timeline, [c for c, _ in rows])
+    confirming.attach(db, timeline, [c for c, _ in rows], staff=True)
 
     reqs = []
     for r in p.requirements:

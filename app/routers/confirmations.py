@@ -10,6 +10,7 @@ Who may ask whom:
   - only the participant the check-in belongs to
   - never their own number
   - never a number that has said stop
+  - never a landline, which cannot get a text (Twilio Lookup, app/lookup.py)
   - at most three asks per check-in, ten a day, and not twice to the same
     person while an ask is still open
 """
@@ -22,7 +23,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request,
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from .. import confirming, sms
+from .. import confirming, lookup, sms
 from ..auth import audit, client_ip, current_user, require, scope_to_county
 from ..config import settings
 from ..db import SessionLocal, get_db
@@ -87,12 +88,26 @@ def _clean_contact(db: Session, user: User, name: str, phone: str | None,
     return name, number, relationship
 
 
+def _line_type(db: Session, name: str, number: str) -> str | None:
+    """
+    What kind of line the number is, looked up once and kept. A landline is
+    refused here, before it is saved or texted. Anything Lookup could not
+    say, or Twilio being unreachable, comes back as None and goes ahead.
+    """
+    row = lookup.check(db, number)
+    if lookup.is_landline(row):
+        raise HTTPException(422, f"That number is a landline, so it cannot get texts. Ask "
+                                 f"{confirming.first_name(name)} for a cell number instead.")
+    return row.line_type if row else None
+
+
 @router.post("/my/confirmers", status_code=201)
 def add_confirmer(body: ConfirmerIn, request: Request, db: Session = Depends(get_db),
                   user: User = Depends(current_user)):
     name, number, relationship = _clean_contact(db, user, body.name, body.phone, body.relationship)
     if len(_own_confirmers(db, user)) >= 10:
         raise HTTPException(409, "You can keep up to ten people. Remove one first.")
+    _line_type(db, name, number)
     k = Confirmer(county_id=user.county_id, user_id=user.id, name=name, phone=number,
                   relationship=relationship)
     db.add(k)
@@ -130,9 +145,12 @@ def ask(checkin_id: int, body: AskIn, request: Request, background: BackgroundTa
         if not k or k.user_id != user.id or k.removed_at:
             raise HTTPException(404, "that person is not on your list")
         name, number, relationship = k.name, k.phone, k.relationship
+        # Saved before lookups existed, or while Twilio was down: looked up now.
+        line_type = _line_type(db, name, number)
     else:
         name, number, relationship = _clean_contact(db, user, body.name or "", body.phone,
                                                     body.relationship or "other")
+        line_type = _line_type(db, name, number)
         k = None
         if body.save:
             # The same number again is the same person: keep one row, with
@@ -162,7 +180,8 @@ def ask(checkin_id: int, body: AskIn, request: Request, background: BackgroundTa
     token, digest = confirming.new_token()
     x = Confirmation(county_id=c.county_id, checkin_id=c.id, user_id=user.id,
                      confirmer_id=k.id if k else None, name=name, phone=number,
-                     relationship=relationship, token_hash=digest, expires_at=confirming.expires())
+                     relationship=relationship, token_hash=digest, expires_at=confirming.expires(),
+                     line_type=line_type)
     db.add(x)
     db.commit()
     audit(db, user, "confirmation_asked", target_type="checkin", target_id=c.id,

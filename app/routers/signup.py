@@ -1,6 +1,9 @@
 """
 Creating a profile on your own, at /join.
 
+Only US numbers can sign up here (app/lookup.py: us_number), so the code
+never goes out as an international text.
+
 The order of things: name, phone and what the order says, then a code to
 the phone, then the account exists and the person is signed in, then
 payment (app/routers/billing.py). The account is made only after the code,
@@ -18,7 +21,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .. import billing, confirming, profiles, sms
+from .. import billing, confirming, lookup, profiles, sms
 from ..auth import audit, client_ip, set_session_cookie, start_session
 from ..config import settings
 from ..db import get_db
@@ -56,6 +59,11 @@ def start(body: SignupStartIn, request: Request, db: Session = Depends(get_db)):
     phone = normalize_phone(body.phone)
     if not phone or len(phone) < 12:
         raise HTTPException(422, "Enter the full mobile number, including the area code.")
+    if not lookup.us_number(phone):
+        # A code to anywhere else is an international text, and this is a
+        # US service. Checked before anything is stored or sent.
+        raise HTTPException(422, f"{confirming.BRAND} can only text US mobile numbers. "
+                                 "Enter a US cell number, with the area code.")
     email = (body.email or "").strip().lower() or None
     if email and ("@" not in email or "." not in email.split("@")[-1]):
         raise HTTPException(422, "That email address does not look right.")

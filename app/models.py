@@ -431,6 +431,10 @@ class Confirmation(Base):
     answered_via: Mapped[str | None] = mapped_column(String(16))     # link | text
     answer_note: Mapped[str | None] = mapped_column(String(400))
     answer_ip: Mapped[str | None] = mapped_column(String(64))
+    # What Twilio Lookup said the number was when the ask went out (mobile,
+    # nonFixedVoip, ...), copied here so the record stays whole. None when
+    # the lookup was not run or did not answer.
+    line_type: Mapped[str | None] = mapped_column(String(24))
 
     @property
     def open(self) -> bool:
@@ -462,6 +466,23 @@ class SmsLog(Base):
     error: Mapped[str | None] = mapped_column(String(300))
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+class PhoneLookup(Base):
+    """
+    What Twilio Lookup said about a number a participant gave for someone to
+    confirm their check-ins: what kind of line it is and where. Looked up
+    once per number and kept, because every lookup costs money and a number
+    rarely changes kind. Only answers are stored; an outage is not, so the
+    next time the number comes up it is tried again.
+    """
+    __tablename__ = "phone_lookups"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    phone: Mapped[str] = mapped_column(String(32), unique=True)
+    line_type: Mapped[str | None] = mapped_column(String(24))      # mobile | landline | nonFixedVoip | ...
+    country: Mapped[str | None] = mapped_column(String(2))
+    carrier: Mapped[str | None] = mapped_column(String(120))
+    looked_up_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
 
 
 class SmsOptOut(Base):

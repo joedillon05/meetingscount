@@ -97,7 +97,7 @@ def queue(state: str = "open", mine_only: bool = False, days: int = 14,
               "since": _since(c, st).isoformat()}
         items.append(d)
         shown.append(c)
-    confirming.attach(db, items, shown)
+    confirming.attach(db, items, shown, staff=True)
     items.sort(key=lambda d: d["since"], reverse=(state == "decided"))
     audit(db, user, "view_review_queue", detail=f"{state}: {len(items)} items")
     return {"items": items, "counts": counts}
@@ -194,8 +194,8 @@ def item(checkin_id: int, request: Request, db: Session = Depends(get_db),
           "checkout": ({"lat": c.checkout_lat, "lng": c.checkout_lng}
                        if c.checkout_lat is not None else None),
           "timeline": _timeline(c, st, asks),
-          "confirmations": [confirming.confirmation_out(x) for x in asks],
-          "confirmed_by": (confirming.confirmation_out(confirming.best(asks))
+          "confirmations": [confirming.confirmation_out(x, staff=True) for x in asks],
+          "confirmed_by": (confirming.confirmation_out(confirming.best(asks), staff=True)
                            if asks else None),
           "impact": _impact(db, c, m, p, tz) if p else [],
           "context": {"venue": _venue(db, m, c.user_id),

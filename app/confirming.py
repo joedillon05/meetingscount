@@ -19,6 +19,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from . import lookup
 from .config import settings
 from .models import CheckIn, Confirmation, ConfirmationStatus, Meeting, User
 from .security import token_hash
@@ -186,8 +187,14 @@ def best(xs: list[Confirmation]) -> Confirmation | None:
     return min(xs, key=lambda x: (rank[x.state], -x.asked_at.timestamp())) if xs else None
 
 
-def confirmation_out(x: Confirmation) -> dict:
-    return {
+def confirmation_out(x: Confirmation, *, staff: bool = False) -> dict:
+    """
+    One ask, for a screen. `staff` adds what only an officer sees: whether the
+    number that answered is a virtual one (Google Voice, TextNow), which
+    anyone can make in a minute. It is never a reason to refuse an answer,
+    only something to weigh.
+    """
+    out = {
         "id": x.id, "checkin_id": x.checkin_id, "confirmer_id": x.confirmer_id, "name": x.name,
         "relationship": x.relationship, "relationship_words": relationship_words(x.relationship),
         "state": x.state,
@@ -195,6 +202,9 @@ def confirmation_out(x: Confirmation) -> dict:
         "answered_at": x.answered_at.isoformat() if x.answered_at else None,
         "answered_via": x.answered_via, "answer_note": x.answer_note,
     }
+    if staff:
+        out["virtual_line"] = lookup.is_virtual(x.line_type)
+    return out
 
 
 def on_words(dt: datetime, tz: str) -> str:
@@ -208,7 +218,8 @@ def words(x: Confirmation | None, tz: str) -> str | None:
         return None
     who = f"{x.name} ({relationship_words(x.relationship)})"
     if x.state == "confirmed":
-        return f"{who} confirmed by text {on_words(x.answered_at, tz)}"
+        virtual = ", from a virtual phone number" if lookup.is_virtual(x.line_type) else ""
+        return f"{who} confirmed by text {on_words(x.answered_at, tz)}{virtual}"
     if x.state == "declined":
         return f"{who} could not confirm it {on_words(x.answered_at, tz)}"
     if x.state == "asked":
@@ -235,14 +246,14 @@ def participant_and_meeting(db: Session, x: Confirmation) -> tuple[User, CheckIn
     return db.get(User, x.user_id), c, db.get(Meeting, c.meeting_id)
 
 
-def attach(db: Session, rows: list[dict], checkins: list[CheckIn]) -> None:
+def attach(db: Session, rows: list[dict], checkins: list[CheckIn], *, staff: bool = False) -> None:
     """Add `confirmations` and `confirmed_by` to serialized check-ins, in place."""
     by_id = for_checkins(db, checkins)
     for d in rows:
         xs = by_id.get(d["id"], [])
-        d["confirmations"] = [confirmation_out(x) for x in xs]
+        d["confirmations"] = [confirmation_out(x, staff=staff) for x in xs]
         top = best(xs)
-        d["confirmed_by"] = confirmation_out(top) if top else None
+        d["confirmed_by"] = confirmation_out(top, staff=staff) if top else None
 
 
 def timeline_events(xs: list[Confirmation]) -> list[dict]:

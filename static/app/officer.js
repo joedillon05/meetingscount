@@ -352,7 +352,14 @@ function vouchLine(x) {
   const look = { confirmed: ['ok', 'check', 'confirmed by text'], declined: ['bad', 'x', 'could not confirm it'],
     asked: ['warn', 'clock', 'was asked to confirm, no answer yet'], expired: ['neutral', 'clock', 'was asked to confirm and did not answer'] }[x.state];
   return `<p class="vouchline tone-${look[0]}">${icon(look[1])} <span>${esc(x.name)} (${esc(x.relationship_words)}) ${look[2]}${
-    x.answered_at ? `, ${esc(dateTime(x.answered_at))}` : ''}${x.answer_note ? `: "${esc(x.answer_note)}"` : ''}</span></p>`;
+    x.answered_at ? `, ${esc(dateTime(x.answered_at))}` : ''}${x.answer_note ? `: "${esc(x.answer_note)}"` : ''}</span></p>${virtualLine(x)}`;
+}
+
+/* A yes from a virtual number still counts as a yes. The officer just sees
+   where it came from, because anyone can make one of those in a minute. */
+function virtualLine(x) {
+  if (!x?.virtual_line || x.state !== 'confirmed') return '';
+  return `<p class="vouchline tone-warn">${icon('alert')} <span>The answer came from a virtual number (like Google Voice or TextNow), which anyone can set up in minutes.</span></p>`;
 }
 
 /* Attendance against the requirement, period by period. Every bar carries its

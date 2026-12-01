@@ -206,6 +206,7 @@ app/
   reviewing.py     where each check-in stands with a human; every screen reads it
   confirming.py    asking someone who was there, and the texts themselves
   sms.py           Twilio, the text log, opt-outs, webhook signatures
+  lookup.py        Twilio Lookup: landline / virtual number checks, US-only numbers
   directory.py     the meeting directory: importing a list, weekly meetings
                    into dated ones, what is near a town
   billing.py       self-serve profiles and their Stripe subscription: the

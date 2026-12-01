@@ -66,7 +66,7 @@ def _build(db: Session, p: Participant, tz: str, days: int, *, by: User | None =
             "review_note": review.note if review else None,
             "review_words": DECISION_WORDS.get(review.decision.value) if review else None,
             # Someone the participant asked, and what they said, if anything.
-            "confirmation": confirming.confirmation_out(vouched) if vouched else None,
+            "confirmation": confirming.confirmation_out(vouched, staff=True) if vouched else None,
             "confirmation_words": confirming.words(vouched, tz),
             # What this check-in did for the requirement, in one word.
             "outcome": OUTCOME[compliance.outcome(c, review.decision if review else None)],

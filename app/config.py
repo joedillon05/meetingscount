@@ -82,6 +82,13 @@ class Settings:
     TWILIO_AUTH_TOKEN: str = os.environ.get("MC_TWILIO_AUTH_TOKEN", "")
     TWILIO_FROM: str = os.environ.get("MC_TWILIO_FROM", "")
 
+    # Twilio Lookup, on the same account: what kind of line a number is that
+    # a participant asks to confirm a check-in. A landline is refused, a
+    # virtual number (Google Voice, TextNow) is flagged for the officer.
+    # About a cent a number, once per number. MC_LOOKUP=0 switches it off
+    # without touching the Twilio secrets.
+    LOOKUP: bool = _bool("MC_LOOKUP", True)
+
     # Demo mode lists its accounts on the sign-in screen, so anyone who opens
     # it can sign in as a participant and type in a number to be texted. With
     # Twilio set up in demo mode, texts go only to the numbers listed here,
@@ -140,6 +147,10 @@ class Settings:
     @property
     def sms_configured(self) -> bool:
         return bool(self.TWILIO_ACCOUNT_SID and self.TWILIO_AUTH_TOKEN and self.TWILIO_FROM)
+
+    @property
+    def lookup_configured(self) -> bool:
+        return self.LOOKUP and bool(self.TWILIO_ACCOUNT_SID and self.TWILIO_AUTH_TOKEN)
 
     @property
     def email_configured(self) -> bool:

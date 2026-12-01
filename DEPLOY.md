@@ -87,6 +87,30 @@ someone says a text never came.
 Expect about a cent per message segment and a few dollars a month for the
 number, at Twilio's current prices. A confirmation ask is two segments.
 
+### Checking the numbers people are asked at (Twilio Lookup)
+
+With the same three secrets set, every number a participant gives for
+someone to confirm a check-in is looked up once with Twilio Lookup (line
+type intelligence) and the answer kept in `phone_lookups`. There is nothing
+to switch on in the Twilio console: Lookup uses the same account.
+
+- A **landline** is refused when it is added or asked, with a message to
+  ask for a cell number. A landline cannot get the text anyway.
+- A **virtual number** (Twilio's `nonFixedVoip`: Google Voice, TextNow and
+  the like) goes through. An officer sees "virtual number" next to a
+  check-in it confirmed, in the review queue, the participant's record and
+  the report. The participant is not shown it.
+- **Anything else**, an answer Lookup could not give, or Twilio being down,
+  goes through as if nothing were checked. An outage is not kept, so the
+  number is tried again the next time it comes up.
+
+It costs about a cent per number, once. `MC_LOOKUP=0` switches it off
+without touching the Twilio secrets.
+
+The public `/join` page separately accepts only US numbers (the states and
+territories; not Canada or the Caribbean, which share +1), so a sign-up code
+is never an international text. That check needs no network.
+
 ## Email, through SendGrid
 
 A participant can send their log by email as well as by text. Email goes

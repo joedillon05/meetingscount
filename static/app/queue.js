@@ -186,7 +186,8 @@ function vouchTag(i) {
   if (!x || (x.state !== 'confirmed' && x.state !== 'declined')) return '';
   const first = String(x.name).split(' ')[0];
   return x.state === 'confirmed'
-    ? `<span class="sig ok">${icon('check')} ${esc(first)} said yes</span>`
+    ? `<span class="sig ok">${icon('check')} ${esc(first)} said yes</span>${
+      x.virtual_line ? `<span class="sig warn">${icon('alert')} Virtual number</span>` : ''}`
     : `<span class="sig bad">${icon('x')} ${esc(first)} said no</span>`;
 }
 
@@ -404,7 +405,9 @@ function vouchRow(d, row) {
   if (!x) return '';
   const who = `${esc(x.name)}, ${esc(x.relationship_words)}`;
   const how = x.answered_via === 'text' ? 'by text reply' : 'from the link';
-  if (x.state === 'confirmed') return row('Confirmed by', 'Said yes', { passed: true, score: 1, weight: 1 }, `${who}, ${how}, ${time(x.answered_at)}`);
+  if (x.state === 'confirmed') return row('Confirmed by', 'Said yes', { passed: true, score: 1, weight: 1 }, `${who}, ${how}, ${time(x.answered_at)}`)
+    + (x.virtual_line ? row('Their number', 'Virtual number', { passed: false, hard: false, weight: 1 },
+      'Google Voice, TextNow or similar. Anyone can set one up in minutes, so weigh this yes with that in mind.') : '');
   if (x.state === 'declined') return row('Confirmed by', 'Said no', { passed: false, hard: true, weight: 1 }, `${who}, ${how}, ${time(x.answered_at)}`);
   if (x.state === 'asked') return row('Confirmed by', 'Asked, no answer yet', { passed: false, hard: false, weight: 1 }, who);
   return row('Confirmed by', 'Asked, did not answer', null, who);
@@ -471,7 +474,8 @@ function suggestions(d, first) {
   const failed = new Set(d.reasons.filter(r => !r.passed && r.weight > 0).map(r => r.name));
   const weakGps = failed.has('gps_accuracy') || (d.context.venue.everyone.weak_gps_share || 0) >= 0.2;
   const vouch = d.confirmed_by;
-  if (vouch?.state === 'confirmed') s.add(['approved', `${vouch.name} (${vouch.relationship_words}) confirmed by text.`]);
+  if (vouch?.state === 'confirmed' && !vouch.virtual_line) s.add(['approved', `${vouch.name} (${vouch.relationship_words}) confirmed by text.`]);
+  if (vouch?.state === 'confirmed' && vouch.virtual_line) s.add(['more_info', `Can you give me another way to reach ${vouch.name}?`]);
   if (vouch?.state === 'declined') s.add(['denied', `${vouch.name} could not confirm attendance.`]);
   if (weakGps) s.add(['approved', 'Known weak GPS at this venue.']);
   if (d.timeline.some(e => e.kind === 'note')) s.add(['approved', `${first}'s note checks out.`]);

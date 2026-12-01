@@ -46,3 +46,17 @@ def no_leftover_session(client):
 
 def as_(uid):
     return {"X-MC-User": str(uid)}
+
+
+class _NoLookup:
+    """Twilio Lookup that never answers, so no test reaches the real one."""
+
+    def fetch(self, phone):
+        return None
+
+
+@pytest.fixture(autouse=True)
+def no_real_lookups(monkeypatch):
+    from app import lookup
+    monkeypatch.setattr(lookup, "client", _NoLookup())
+    yield
