@@ -57,6 +57,7 @@ async function boot() {
   renderShell();
   window.addEventListener('hashchange', route);
   route();
+  if (courtOnly()) return;                    // no review queue to count
   refreshBadge();
   setInterval(() => { if (!document.hidden) refreshBadge(); }, 60_000);
 }
@@ -67,13 +68,17 @@ const ctx = {
   onChange: counts => setBadge(counts.open),
 };
 
+/* A judge or clerk: the Court page is the whole dashboard. */
+const courtOnly = () => S.me?.role === 'court';
+
 function renderShell() {
   const admin = S.me.role === 'admin' || S.me.role === 'superuser';
   app.innerHTML = `
     <header class="top">
-      <a class="brand" href="#caseload">${logo()}<span>ActionsCount+</span></a>
+      <a class="brand" href="#${courtOnly() ? 'court' : 'caseload'}">${logo()}<span>ActionsCount+</span></a>
       ${S.me.county ? `<span class="org">${esc(S.me.county)}</span>` : ''}
       <nav class="nav" aria-label="Sections">
+        ${courtOnly() ? `<a data-nav="court" href="#court">${icon('shield')}<span>Court</span></a>` : `
         <a data-nav="caseload" href="#caseload">${icon('users')}<span>Caseload</span></a>
         <a data-nav="queue" href="#queue">${icon('inbox')}<span>Review queue</span><span class="count" id="qcount" hidden></span></a>
         <a data-nav="meetings" href="#meetings">${icon('calendar')}<span>Meetings</span></a>
@@ -81,7 +86,7 @@ function renderShell() {
         <a data-nav="staff" href="#staff">${icon('users')}<span>Staff</span></a>
         <a data-nav="audit" href="#audit">${icon('scroll')}<span>Audit log</span></a>
         <a data-nav="texts" href="#texts">${icon('note')}<span>Texts</span></a>` : ''}
-        ${S.me.role === 'superuser' ? `<a data-nav="team" href="#team">${icon('briefcase')}<span>Team</span></a>` : ''}
+        ${S.me.role === 'superuser' ? `<a data-nav="team" href="#team">${icon('briefcase')}<span>Team</span></a>` : ''}`}
       </nav>
       <span class="spacer"></span>
       ${S.staff ? `<a class="navlink" href="/ops">Ops</a><a class="navlink" href="/">Phone app</a>
@@ -113,6 +118,7 @@ function logo() {
 }
 
 function route() {
+  if (courtOnly() && !location.hash.startsWith('#court')) { history.replaceState(null, '', `${location.pathname}${location.search}#court`); }
   const [view = 'caseload', a, b] = (location.hash.slice(1) || 'caseload').split('/');
   if (S.view === 'queue' && view !== 'queue') unmountQueue();
   if (S.view === 'team' && view !== 'team') unmountTeam();
@@ -788,7 +794,7 @@ async function viewStaff() {
             ${u.active ? '' : '<div class="muted small">account turned off</div>'}
             ${u.must_change_password ? '<div class="muted small">has not chosen a password yet</div>' : ''}</td>
           <td class="muted">${esc(u.email || '')}</td>
-          <td>${u.role === 'admin' ? 'County admin' : 'Officer'}</td>
+          <td>${ROLE_NAME[u.role] || u.role}</td>
           <td>${u.mfa ? `<span class="badge tone-ok sm">${icon('check')} On</span>`
             : `<span class="badge tone-warn sm">${icon('alert')} Off</span>`}</td>
           <td>${u.participants || ''}</td>
@@ -804,6 +810,8 @@ async function viewStaff() {
     manageStaffSheet(rows.find(u => u.id === Number(b.dataset.manage))));
 }
 
+const ROLE_NAME = { admin: 'County admin', officer: 'Officer', court: 'Judge or clerk' };
+
 function addStaffSheet() {
   const sh = sheet(`<form class="step left" id="staffForm">
     <h2>Add a staff member</h2>
@@ -813,6 +821,7 @@ function addStaffSheet() {
     <label>Role<select name="role">
       <option value="officer">Officer: their caseload and the review queue</option>
       <option value="admin">County admin: also staff, audit log and settings</option>
+      <option value="court">Judge or clerk: the Court page only, every participant and the bill</option>
     </select></label>
     <p class="err" role="alert" hidden></p>
     <button class="btn block" type="submit">Create the account</button>
@@ -842,12 +851,12 @@ function addStaffSheet() {
 function manageStaffSheet(u) {
   const sh = sheet(`<div class="step left">
     <h2>${esc(u.name)}</h2>
-    <p class="muted">${esc(u.email || '')} · ${u.role === 'admin' ? 'County admin' : 'Officer'}${
+    <p class="muted">${esc(u.email || '')} · ${ROLE_NAME[u.role] || u.role}${
       u.participants ? ` · ${plural(u.participants, 'participant')}` : ''}</p>
     <div class="acct-rows">
       <button class="link-row" data-a="reset" type="button">${icon('refresh')}
         <span><b>Reset their password</b><br><span class="muted small">Signs them out and gives you a new one to read out</span></span></button>
-      ${u.is_you ? '' : `<button class="link-row" data-a="role" type="button">${icon('users')}
+      ${u.is_you || u.role === 'court' ? '' : `<button class="link-row" data-a="role" type="button">${icon('users')}
         <span><b>Make them ${u.role === 'admin' ? 'an officer' : 'a county admin'}</b><br>
         <span class="muted small">${u.role === 'admin' ? 'Removes access to staff, audit and settings' : 'Adds staff, audit log and settings'}</span></span></button>`}
       ${u.is_you ? '' : `<button class="link-row" data-a="toggle" type="button">${icon('back')}
@@ -985,7 +994,7 @@ const C = { filter: '', search: '' };
 
 async function viewCourt() {
   const v = $('#view');
-  if (!['admin', 'superuser'].includes(S.me.role)) { location.hash = 'caseload'; return; }
+  if (!['admin', 'superuser', 'court'].includes(S.me.role)) { location.hash = 'caseload'; return; }
   loading(v);
   // Back from Stripe's checkout: record what happened before showing anything.
   const back = new URLSearchParams(location.search).get('court_session');
@@ -1038,7 +1047,7 @@ async function viewCourt() {
       (C.filter === '' || (C.filter === 'ended' ? !p.billable : p.billable && p.overall === C.filter)) &&
       (!q || `${p.name} ${p.case_number || ''} ${p.program || ''}`.toLowerCase().includes(q)));
     $('#courtCount').textContent = `${shown.length} of ${d.participants.length}`;
-    $('#courtRows').innerHTML = shown.map(p => `<tr data-id="${p.participant_id}" tabindex="0">
+    $('#courtRows').innerHTML = shown.map(p => `<tr ${d.can_open_records ? `data-id="${p.participant_id}" tabindex="0"` : ''}>
       <td><b>${esc(p.name)}</b><div class="muted small">${esc(p.case_number || '')}</div></td>
       <td>${esc(p.program || '')}</td>
       <td>${esc((p.officer || '').replace(/^Officer /, ''))}</td>
@@ -1074,7 +1083,8 @@ function drawBilling(bill, invoices, problem) {
       ${bill.current_period_end ? `<dt>${bill.cancel_at_period_end ? 'Ends' : 'Next bill'}</dt><dd>${esc(longDate(bill.current_period_end))}</dd>` : ''}
       ${bill.billing_email ? `<dt>Invoices go to</dt><dd>${esc(bill.billing_email)}</dd>` : ''}
     </dl>
-    ${bill.seats_behind ? `<p class="callout warn">${icon('alert')}<span>Stripe is billing for ${plural(bill.seats, 'participant')}; the court has ${bill.billable} enrolled today.</span></p>
+    ${bill.payments && !bill.can_change && !bill.live ? `<p class="callout warn">${icon('alert')}<span>Your county admin chooses how the court pays. Ask them to set it up from this page.</span></p>` : ''}
+    ${bill.seats_behind && bill.can_change ? `<p class="callout warn">${icon('alert')}<span>Stripe is billing for ${plural(bill.seats, 'participant')}; the court has ${bill.billable} enrolled today.</span></p>
       <button class="btn secondary block" type="button" data-cb="seats">Bill for ${plural(bill.billable, 'participant')}</button>
       <p class="fine">Stripe prorates the difference onto the next bill.</p>` : ''}
     ${bill.can_set_up ? `<form class="form court-pay" id="courtPay">
@@ -1267,7 +1277,7 @@ async function loadDemoAccounts() {
   try { d = await api('/api/auth/demo-accounts'); } catch { return; }
   const list = $('#demoList');
   if (!list) return;
-  const nice = { admin: 'county admin', officer: 'probation officer' };
+  const nice = { admin: 'county admin', officer: 'probation officer', court: 'judge, Court page only' };
   list.innerHTML = d.staff.map(u => `<button type="button" class="demo-row" data-email="${esc(u.email)}">
       <span>${esc(u.name.replace(/ \(county\)$/, ''))}<span class="muted"> · ${esc(nice[u.role] || u.role)}</span></span>
       <span class="muted">use</span></button>`).join('')

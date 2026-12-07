@@ -329,3 +329,57 @@ def test_a_superuser_names_the_county(client, ids):
         assert client.get("/api/court", headers=as_(sid)).status_code == 404
     r = client.get(f"/api/court?county_id={cid}", headers=as_(sid))
     assert r.status_code == 200 and r.json()["county"]["id"] == cid
+
+
+# --------------------------------------------------------------------------- #
+# Judges and clerks
+# --------------------------------------------------------------------------- #
+
+def _judge(client):
+    return next(u["id"] for u in client.get("/api/users").json() if u["role"] == "court")
+
+
+def test_a_judge_sees_the_court_page_and_the_bill_but_not_the_files(client, ids, stripe):
+    judge = as_(_judge(client))
+    r = client.get("/api/court", headers=judge)
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert d["participants"] and d["can_open_records"] is False
+    b = client.get("/api/court/billing", headers=judge).json()["billing"]
+    assert b["status"] == "not_set_up" and b["can_set_up"] is False and b["can_change"] is False
+    for path in ("/api/caseload", "/api/stats", "/api/reviews/queue", "/api/staff", "/api/audit",
+                 f"/api/participants/{d['participants'][0]['participant_id']}"):
+        assert client.get(path, headers=judge).status_code == 403, path
+    pid = d["participants"][0]["participant_id"]
+    assert client.post(f"/api/auth/participants/{pid}/access-code", headers=judge).status_code == 403
+
+
+def test_only_the_admin_sets_up_or_changes_how_the_court_pays(client, ids, stripe):
+    judge = as_(_judge(client))
+    for path in ("/api/court/billing/checkout", "/api/court/billing/portal", "/api/court/billing/seats"):
+        assert client.post(path, json={}, headers=judge).status_code == 403, path
+    assert client.post("/api/court/billing/invoice", json={"billing_email": "ap@county.gov"},
+                       headers=judge).status_code == 403
+    # Once the admin has set it up, the judge sees the open invoice and its Pay link.
+    client.post("/api/court/billing/invoice", json={"billing_email": "ap@county.gov"},
+                headers=as_(ids["admin"]))
+    d = client.get("/api/court/billing", headers=judge).json()
+    assert d["billing"]["live"] and d["billing"]["can_manage"] is False
+    assert d["invoices"][0]["pay_url"].startswith("https://invoice.stripe.com/")
+
+
+def test_an_admin_gives_a_clerk_a_login(client, ids):
+    admin = as_(ids["admin"])
+    r = client.post("/api/staff", json={"name": "Clerk Moss", "email": "moss@example.gov",
+                                        "role": "court"}, headers=admin)
+    assert r.status_code == 201, r.text
+    made = r.json()
+    assert made["role"] == "court" and made["first_password"]
+    staff = client.get("/api/staff", headers=admin).json()
+    assert any(u["id"] == made["id"] and u["role"] == "court" for u in staff)
+    # They sign in like other staff and choose their own password.
+    r = client.post("/api/auth/login", json={"email": "moss@example.gov", "password": made["first_password"]})
+    assert r.status_code == 200, r.text
+    assert client.get("/api/me").json()["must_change_password"] is True
+    client.cookies.clear()
+    assert client.patch(f"/api/staff/{made['id']}", json={"active": False}, headers=admin).status_code == 200

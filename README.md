@@ -26,9 +26,17 @@ uvicorn app.main:app --reload
 | `/join` | Someone whose county is not on MeetingsCount: create your own profile, prove the phone with a code, pay on Stripe's page. Open in demo mode, or when Stripe and Twilio are set up |
 | `/confirm/<token>` | The person a participant asked to confirm a check-in: one link from a text, no sign-in |
 | `/ops` | Developer: map of every check-in, and a simulator that needs no phone |
-| `/officer#court` | County admin: every participant the court has enrolled and where each stands, and paying for ActionsCount+: by card or bank on Stripe, or by monthly invoice, with open invoices payable from the page |
+| `/officer#court` | County admin, and judges and clerks (the court role, which sees this page only): every participant the court has enrolled and where each stands, and paying for ActionsCount+: by card or bank on Stripe, or by monthly invoice, with open invoices payable from the page |
 | `/team` | The founders: tasks, the hours log, timesheets and expenses. Superusers only, inside the staff dashboard |
 | `/docs` | API reference |
+
+A judge or clerk gets a **court** account: email and password like other
+staff, an authenticator app if they turn one on, and the Court page and
+nothing else. They see every participant's standing and the bill, and can pay
+an open invoice; participant records, the review queue and setting up or
+changing how the court pays stay with officers and the county admin. A county
+admin adds one from **Staff**, or `tools/make_staff.py --role court`. The demo
+has one, Judge Alvarez.
 
 Dev auth is on, so there's no login. On `/officer`, pick a staff member from
 the dropdown in the top right. On `/`, tap the yellow **Demo** chip to switch
@@ -36,7 +44,7 @@ participants. Each page remembers its own person, so being Aisha on the phone
 page never changes who you are on the dashboard.
 
 ```bash
-python -m pytest                    # 192 tests
+python -m pytest                    # 195 tests
 ```
 
 ### With Postgres, the way production runs

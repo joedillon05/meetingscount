@@ -61,6 +61,7 @@ class Role(str, enum.Enum):
     participant = "participant"
     officer = "officer"          # probation officer / coordinator
     admin = "admin"              # county admin: staff, settings, audit
+    court = "court"              # judge or court clerk: the Court page and nothing else
     superuser = "superuser"      # us, for support. Break-glass only.
 
 

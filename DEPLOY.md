@@ -248,6 +248,13 @@ participants** changes the quantity, with Stripe prorating the difference
 onto the next bill. Unset, the Court page still shows the participants and
 says payments are off.
 
+Judges and clerks get their own logins with the court role: the county admin
+adds them from **Staff** (role "Judge or clerk"), or
+`python tools/make_staff.py --name "Judge Ortiz" --email ortiz@county.gov --role court --county "Washtenaw County"`.
+They see the Court page only, and can pay an open invoice from it; the admin
+sets up and changes how the court pays. On Postgres, migration
+`015_court_role` adds the role to the enum.
+
 ## Moving people over from the old site
 
 People can come over two ways, and both end up the same: a self-pay profile

@@ -2,10 +2,13 @@
 The Court page: one county's participants at a glance, and what the court
 pays for ActionsCount+.
 
-County admins only. Officers have the caseload; this is the view a court
-administrator or the person who signs off the bill needs: everyone enrolled,
-where each stands, how many the court is paying for, and the invoices with a
-way to pay them. Every money screen is Stripe's: this router hands out links
+For county admins and for court users: judges and clerks, who sign in to
+this page and nothing else. Officers have the caseload; this is the view the
+bench and the person who signs off the bill need: everyone enrolled, where
+each stands, how many the court is paying for, and the invoices with a way to
+pay them. Setting up how the court pays, the billing portal and the billed
+count are the county admin's; a court user sees the bill and can pay an open
+invoice from its Stripe link. Every money screen is Stripe's: this router hands out links
 to Stripe's pages and records what Stripe says (see app/court.py).
 """
 from __future__ import annotations
@@ -26,7 +29,8 @@ from ..schemas import CheckoutSyncIn, CourtPayIn
 
 router = APIRouter(prefix="/api/court", tags=["court"])
 
-ADMIN = (Role.admin,)        # require() lets a superuser through as well
+ADMIN = (Role.admin,)                 # require() lets a superuser through as well
+COURT_PAGE = (Role.admin, Role.court)
 
 
 def _county(db: Session, user: User, county_id: int | None) -> County:
@@ -45,6 +49,11 @@ def _county(db: Session, user: User, county_id: int | None) -> County:
     return county
 
 
+def _manages(user: User) -> bool:
+    """Whether this person sets up and changes how the court pays."""
+    return user.role in (Role.admin, Role.superuser)
+
+
 def _base(request: Request) -> str:
     return settings.PUBLIC_URL or str(request.base_url).rstrip("/")
 
@@ -59,7 +68,7 @@ def _email(raw: str | None) -> str | None:
 
 @router.get("")
 def overview(request: Request, county_id: int | None = None, db: Session = Depends(get_db),
-             user: User = Depends(require(*ADMIN))):
+             user: User = Depends(require(*COURT_PAGE))):
     """Everyone the court has enrolled, where each stands this period, and the bill."""
     county = _county(db, user, county_id)
     now = datetime.now(timezone.utc)
@@ -104,13 +113,15 @@ def overview(request: Request, county_id: int | None = None, db: Session = Depen
         },
         "programs": [{"name": k, "active": v} for k, v in sorted(by_program.items())],
         "participants": rows,
-        "billing": court.account_out(db, account, len(active)),
+        "billing": court.account_out(db, account, len(active), manage=_manages(user)),
+        # Officers' records are for staff; a court user sees the list, not the file.
+        "can_open_records": user.role != Role.court,
     }
 
 
 @router.get("/billing")
 def billing_detail(county_id: int | None = None, db: Session = Depends(get_db),
-                   user: User = Depends(require(*ADMIN))):
+                   user: User = Depends(require(*COURT_PAGE))):
     """The plan and the court's recent invoices, with a link to pay any that are open."""
     county = _county(db, user, county_id)
     row = court.account_for(db, county.id)
@@ -120,7 +131,8 @@ def billing_detail(county_id: int | None = None, db: Session = Depends(get_db),
         problem = None
     except court.StripeError as exc:
         invoices, problem = [], f"Stripe did not answer: {exc}"
-    return {"billing": court.account_out(db, row, court.billable_count(db, county.id)),
+    return {"billing": court.account_out(db, row, court.billable_count(db, county.id),
+                                         manage=_manages(user)),
             "invoices": invoices, "problem": problem}
 
 

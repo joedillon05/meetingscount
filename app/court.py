@@ -127,25 +127,27 @@ def status_words(row: CourtAccount) -> str:
     }.get(row.status, row.status)
 
 
-def account_out(db: Session, row: CourtAccount, billable: int) -> dict:
+def account_out(db: Session, row: CourtAccount, billable: int, *, manage: bool = True) -> dict:
     price = price_info()
     amount = price.get("amount") if price else None
     on = configured()
     return {
         "status": row.status,
-        "words": status_words(row),
+        "words": (status_words(row) if manage or row.status != "not_set_up"
+                  else "Not set up yet."),
         "payments": on,
         "live": row.live,
         "billing_email": row.billing_email,
         "seats": row.seats,
         "billable": billable,
         "seats_behind": on and row.live and row.seats != billable,
+        "can_change": manage,
         "price": price,
         "estimate_cents": amount * billable if amount is not None else None,
         "current_period_end": row.current_period_end.isoformat() if row.current_period_end else None,
         "cancel_at_period_end": row.cancel_at_period_end,
-        "can_set_up": on and not row.live,
-        "can_manage": on and bool(row.stripe_customer_id),
+        "can_set_up": manage and on and not row.live,
+        "can_manage": manage and on and bool(row.stripe_customer_id),
     }
 
 

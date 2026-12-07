@@ -42,7 +42,7 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 LOCKOUT_AFTER = 5
 LOCKOUT_MINUTES = 15
 WRONG = "That email and password do not match an account."
-STAFF = (Role.officer, Role.admin)
+STAFF = (Role.officer, Role.admin, Role.court)      # everyone who signs in with a password
 
 
 def _secure(request: Request) -> bool:
@@ -106,7 +106,7 @@ def demo_accounts(db: Session = Depends(get_db)):
     # /join is real, whatever mode the server is in.
     from ..models import County
     demo_counties = select(County.id).where(County.self_serve.is_(False))
-    staff = db.scalars(select(User).where(User.role.in_([Role.officer, Role.admin]),
+    staff = db.scalars(select(User).where(User.role.in_([Role.officer, Role.admin, Role.court]),
                                           User.active.is_(True),
                                           User.county_id.in_(demo_counties)).order_by(User.role)).all()
     parts = db.scalars(select(User).where(User.role == Role.participant, User.active.is_(True),
@@ -261,7 +261,7 @@ def verify_code(body: CodeVerifyIn, request: Request, response: Response,
 
 @router.post("/participants/{participant_id}/access-code")
 def issue_access_code(participant_id: int, request: Request, db: Session = Depends(get_db),
-                      user: User = Depends(require(*STAFF))):
+                      user: User = Depends(require(Role.officer, Role.admin))):
     """An officer generates a code to read out. Logged, like any other access."""
     p = db.get(Participant, participant_id)
     if not p or (user.role != Role.superuser and p.county_id != user.county_id):

@@ -5,6 +5,7 @@ Create a staff account from the command line.
     python tools/make_staff.py --name "Joe Dillon" --email joe@example.com --role superuser
     python tools/make_staff.py --name "Pat Lee" --email pat@example.gov --role admin --county "Washtenaw County"
     python tools/make_staff.py --name "Pat Lee" --email pat@example.gov --role officer --county "Washtenaw County" --phone 734-555-0101
+    python tools/make_staff.py --name "Judge Ortiz" --email ortiz@example.gov --role court --county "Washtenaw County"
 
 The first real account on a deployment has to come from somewhere other
 than the dashboard, and a superuser (who sees every county, including the
@@ -40,7 +41,7 @@ def make_staff(db, *, name: str, email: str, role: Role, county: str | None,
     county_id = None
     if role != Role.superuser:
         if not county:
-            raise SystemExit("an officer or admin belongs to a county: pass --county")
+            raise SystemExit("an officer, admin or court user belongs to a county: pass --county")
         row = db.scalar(select(County).where(County.name == county))
         if row is None:
             raise SystemExit(f"no county called {county!r}")
@@ -58,7 +59,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Create a staff account.")
     ap.add_argument("--name", required=True)
     ap.add_argument("--email", required=True)
-    ap.add_argument("--role", choices=["officer", "admin", "superuser"], default="admin")
+    ap.add_argument("--role", choices=["officer", "admin", "court", "superuser"], default="admin")
     ap.add_argument("--county", help="the county's name, for an officer or admin")
     ap.add_argument("--phone", help="their work number, kept on the account")
     args = ap.parse_args()
