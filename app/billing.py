@@ -92,7 +92,10 @@ client: Client | None = None
 
 
 def get_client() -> Client:
-    if not settings.stripe_configured:
+    # The secret key is enough: a server may sell to courts (app/court.py)
+    # without selling self-serve profiles, or the other way round. Each side
+    # checks its own price is set before it calls.
+    if not (settings.PAYMENTS and settings.STRIPE_SECRET_KEY):
         raise StripeError("Stripe is not configured")
     return client if client is not None else StripeClient(settings.STRIPE_SECRET_KEY)
 
@@ -541,6 +544,11 @@ def handle_event(db: Session, event: dict) -> str:
     back from Stripe rather than trusted from the event, because events can
     arrive out of order.
     """
+    from . import court          # here, not at the top: court imports this module
+    did = court.handle_event(db, event)
+    if did is not None:
+        return did
+
     kind, event_id = event.get("type", ""), event.get("id")
     obj = (event.get("data") or {}).get("object") or {}
 
@@ -596,6 +604,12 @@ def _row_by_customer(db: Session, customer: str | None) -> Subscription | None:
 
 
 def row_for_event_county(db: Session, event: dict) -> int | None:
-    """Which county's audit log an event belongs in: the self-serve one, when it exists."""
+    """Which county's audit log an event belongs in: the court's own for a
+    court's payment, otherwise the self-serve one, when it exists."""
+    from . import court
+    obj = (event.get("data") or {}).get("object") or {}
+    row = court.row_by_customer(db, _id(obj.get("customer")))
+    if row is not None:
+        return row.county_id
     county = db.scalar(select(County).where(County.self_serve.is_(True)))
     return county.id if county else None

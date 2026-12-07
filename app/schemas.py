@@ -195,6 +195,11 @@ class CheckoutSyncIn(BaseModel):
     session_id: str = Field(max_length=120)
 
 
+class CourtPayIn(BaseModel):
+    """How a court starts paying: where its invoices and receipts go."""
+    billing_email: Optional[str] = Field(default=None, max_length=200)
+
+
 class UserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

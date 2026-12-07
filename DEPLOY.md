@@ -223,6 +223,31 @@ Note that no card number, expiry or CVC ever reaches this app. Checkout and
 the portal are Stripe pages on Stripe's domain; the app stores a customer
 id, a subscription id and a status word.
 
+### What courts pay
+
+A county's admin pays for its participants on the **Court** page of the
+staff dashboard. The plan is one Stripe price per enrolled participant per
+month, kept apart from the self-serve price:
+
+1. **Products → Add product.** "ActionsCount+ for courts", a **recurring**,
+   **per-unit** monthly price, such as $9. Copy its `price_...` id.
+2. `fly secrets set MC_STRIPE_COURT_PRICE_ID=price_...` The secret key and
+   webhook above serve both; the webhook needs no new events, though adding
+   `invoice.paid` and `invoice.payment_failed` puts them in the audit log.
+3. **Settings → Billing → Customer portal**, as above, so **Manage billing**
+   works for courts too. Turn on **ACH Direct Debit** under Payment methods
+   if courts should be able to pay from a bank account.
+
+The admin chooses **Pay by card or bank account** (Stripe's checkout,
+charged each month) or **Send us invoices, net 30** (Stripe emails an invoice
+each month to the billing email; the court pays from the invoice's link,
+which also shows on the Court page with a **Pay** button). The quantity
+starts at the participants enrolled that day: active accounts whose order
+has not ended. When the roster changes the page says so, and **Bill for N
+participants** changes the quantity, with Stripe prorating the difference
+onto the next bill. Unset, the Court page still shows the participants and
+says payments are off.
+
 ## Moving people over from the old site
 
 People can come over two ways, and both end up the same: a self-pay profile

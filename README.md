@@ -26,6 +26,7 @@ uvicorn app.main:app --reload
 | `/join` | Someone whose county is not on MeetingsCount: create your own profile, prove the phone with a code, pay on Stripe's page. Open in demo mode, or when Stripe and Twilio are set up |
 | `/confirm/<token>` | The person a participant asked to confirm a check-in: one link from a text, no sign-in |
 | `/ops` | Developer: map of every check-in, and a simulator that needs no phone |
+| `/officer#court` | County admin: every participant the court has enrolled and where each stands, and paying for ActionsCount+: by card or bank on Stripe, or by monthly invoice, with open invoices payable from the page |
 | `/team` | The founders: tasks, the hours log, timesheets and expenses. Superusers only, inside the staff dashboard |
 | `/docs` | API reference |
 
@@ -35,7 +36,7 @@ participants. Each page remembers its own person, so being Aisha on the phone
 page never changes who you are on the dashboard.
 
 ```bash
-python -m pytest                    # 172 tests
+python -m pytest                    # 192 tests
 ```
 
 ### With Postgres, the way production runs
@@ -210,6 +211,8 @@ app/
                    into dated ones, what is near a town
   billing.py       self-serve profiles and their Stripe subscription: the
                    self-pay county, checkout and portal links, webhooks
+  court.py         what a court pays: a per-participant plan on Stripe,
+                   by checkout or by invoice, and its invoices
   seed.py          the demo county
   routers/         me (the signed-in person's own record), meetings, checkins,
                    caseload, reviews, reports, admin, confirmations (asks,

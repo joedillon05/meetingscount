@@ -389,3 +389,13 @@ td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
   .tl li { grid-template-columns: 1fr; gap: 2px; }
   .fact { grid-template-columns: 1fr; gap: 2px; }
 }
+
+/* Court: participants and paying */
+button.tile { font: inherit; color: inherit; text-align: left; cursor: pointer; }
+button.tile[data-cf]:hover { border-color: var(--brand-line); }
+button.tile:not([data-cf]) { cursor: default; }
+.court-pay { margin-top: 14px; }
+.court-programs { padding: 10px 16px 14px; margin: 0; }
+.court-inv-msg { margin: 0 16px 16px; }
+#courtBill .callout { margin-top: 12px; }
+#courtBill > .btn { margin-top: 12px; }

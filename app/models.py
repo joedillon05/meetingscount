@@ -576,6 +576,38 @@ class Subscription(Base):
         return self.status in ("active", "trialing", "past_due", "demo", "covered")
 
 
+class CourtAccount(Base):
+    """
+    What a county court pays ActionsCount+, through Stripe. One row per
+    county, made the first time an admin opens the Court page. The plan is a
+    per-participant monthly price (MC_STRIPE_COURT_PRICE_ID) times `seats`,
+    the participants the court has enrolled. Stripe holds the card or bank
+    account and the invoices; this row is the copy the dashboard reads, kept
+    current by Stripe's webhooks and by a sync when the admin comes back from
+    checkout. Nothing here can move money.
+    """
+    __tablename__ = "court_accounts"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    county_id: Mapped[int] = mapped_column(ForeignKey("counties.id"), unique=True, index=True)
+    stripe_customer_id: Mapped[str | None] = mapped_column(String(64), unique=True, index=True)
+    stripe_subscription_id: Mapped[str | None] = mapped_column(String(64), unique=True, index=True)
+    price_id: Mapped[str | None] = mapped_column(String(64))
+    # Stripe's words (active, trialing, past_due, canceled, unpaid, ...) plus
+    # "not_set_up" before checkout and "demo" where payments are off.
+    status: Mapped[str] = mapped_column(String(24), default="not_set_up")
+    seats: Mapped[int] = mapped_column(Integer, default=0)       # what Stripe is billing for
+    billing_email: Mapped[str | None] = mapped_column(String(200))
+    current_period_end: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    cancel_at_period_end: Mapped[bool] = mapped_column(Boolean, default=False)
+    last_event_id: Mapped[str | None] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+    @property
+    def live(self) -> bool:
+        return self.status in ("active", "trialing", "past_due")
+
+
 class LogShare(Base):
     """
     A participant's log, shared by text or email with someone they chose: an

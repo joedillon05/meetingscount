@@ -36,8 +36,8 @@ from . import retention
 from .config import settings
 from .db import create_all
 from .routers import (
-    admin, auth, billing, caseload, checkins, confirmations, directory, me, meetings, reports,
-    reviews, sharing, signup, team,
+    admin, auth, billing, caseload, checkins, confirmations, court, directory, me, meetings,
+    reports, reviews, sharing, signup, team,
 )
 
 STATIC_DIR = os.path.join(os.path.dirname(__file__), "..", "static")
@@ -95,7 +95,8 @@ CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';
 
 for r in (auth.router, me.router, meetings.router, checkins.router, caseload.router,
           reviews.router, reports.router, admin.router, confirmations.router,
-          directory.router, signup.router, billing.router, sharing.router, team.router):
+          directory.router, signup.router, billing.router, sharing.router, team.router,
+          court.router):
     app.include_router(r)
 
 
