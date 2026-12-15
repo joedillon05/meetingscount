@@ -24,7 +24,8 @@ from ..config import settings
 from ..db import get_db
 from ..models import Role, Signup, User
 from ..schemas import SignupStartIn, SignupVerifyIn
-from ..security import clear_limit, keyed_hash, new_login_code, normalize_phone, too_many
+from ..security import (clear_limit, is_us_number, keyed_hash, new_login_code, normalize_phone,
+                        too_many)
 
 router = APIRouter(prefix="/api/signup", tags=["signup"])
 
@@ -56,6 +57,11 @@ def start(body: SignupStartIn, request: Request, db: Session = Depends(get_db)):
     phone = normalize_phone(body.phone)
     if not phone or len(phone) < 12:
         raise HTTPException(422, "Enter the full mobile number, including the area code.")
+    if not is_us_number(phone):
+        # Checked before anything is saved or sent: this form is open to
+        # anyone, and a code to an overseas number is what SMS pumping farms.
+        raise HTTPException(422, "ActionsCount+ can only text US mobile numbers. "
+                                 "Enter a US number, with the area code.")
     email = (body.email or "").strip().lower() or None
     if email and ("@" not in email or "." not in email.split("@")[-1]):
         raise HTTPException(422, "That email address does not look right.")
