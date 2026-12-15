@@ -99,3 +99,15 @@ def test_no_path_can_text_a_number_outside_the_us(client, stripe):
     finally:
         db.close()
     assert phones.sent == []
+
+
+def test_a_participant_cannot_save_or_share_with_a_number_outside_the_us(client):
+    from .conftest import as_
+    from .test_texts import _named
+    pat = _named(client, "Pat Moreau")
+    r = client.post("/api/my/confirmers", json={"name": "Rosa Nguyen", "phone": "+44 7911 123456",
+                                                "relationship": "sponsor"}, headers=as_(pat))
+    assert r.status_code == 422 and "US mobile numbers" in r.json()["detail"]
+    r = client.post("/api/my/shares", json={"name": "Sam Ellis", "phone": "(416) 555-0161"},
+                    headers=as_(pat))
+    assert r.status_code == 422 and "US mobile numbers" in r.json()["detail"]
