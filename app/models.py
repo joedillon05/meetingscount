@@ -61,6 +61,7 @@ class Role(str, enum.Enum):
     participant = "participant"
     officer = "officer"          # probation officer / coordinator
     admin = "admin"              # county admin: staff, settings, audit
+    court = "court"              # judge or court clerk: the Court page and nothing else
     superuser = "superuser"      # us, for support. Break-glass only.
 
 
@@ -431,6 +432,9 @@ class Confirmation(Base):
     answered_via: Mapped[str | None] = mapped_column(String(16))     # link | text
     answer_note: Mapped[str | None] = mapped_column(String(400))
     answer_ip: Mapped[str | None] = mapped_column(String(64))
+    # What kind of line the number was when asked (phone_lines.Kind):
+    # mobile, virtual or unknown. Copied so the record keeps it.
+    line_kind: Mapped[str | None] = mapped_column(String(16))
 
     @property
     def open(self) -> bool:
@@ -443,6 +447,22 @@ class Confirmation(Base):
         if self.status == ConfirmationStatus.asked and self.expires_at <= utcnow():
             return "expired"
         return self.status.value
+
+
+class PhoneLine(Base):
+    """
+    What Twilio Lookup said a number is, kept so each number is looked up
+    (and paid for) once. `kind` is ours: mobile, landline, virtual or
+    unknown. `line_type` is Twilio's own word, for the record.
+    """
+    __tablename__ = "phone_lines"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    phone: Mapped[str] = mapped_column(String(32), unique=True, index=True)
+    kind: Mapped[str] = mapped_column(String(16))
+    line_type: Mapped[str | None] = mapped_column(String(32))
+    carrier: Mapped[str | None] = mapped_column(String(120))
+    error: Mapped[str | None] = mapped_column(String(300))
+    checked_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
 
 
 class SmsLog(Base):
@@ -574,6 +594,38 @@ class Subscription(Base):
         """Whether the person may use the app today. Past due keeps working
         while Stripe retries the card; canceled and unpaid do not."""
         return self.status in ("active", "trialing", "past_due", "demo", "covered")
+
+
+class CourtAccount(Base):
+    """
+    What a county court pays ActionsCount+, through Stripe. One row per
+    county, made the first time an admin opens the Court page. The plan is a
+    per-participant monthly price (MC_STRIPE_COURT_PRICE_ID) times `seats`,
+    the participants the court has enrolled. Stripe holds the card or bank
+    account and the invoices; this row is the copy the dashboard reads, kept
+    current by Stripe's webhooks and by a sync when the admin comes back from
+    checkout. Nothing here can move money.
+    """
+    __tablename__ = "court_accounts"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    county_id: Mapped[int] = mapped_column(ForeignKey("counties.id"), unique=True, index=True)
+    stripe_customer_id: Mapped[str | None] = mapped_column(String(64), unique=True, index=True)
+    stripe_subscription_id: Mapped[str | None] = mapped_column(String(64), unique=True, index=True)
+    price_id: Mapped[str | None] = mapped_column(String(64))
+    # Stripe's words (active, trialing, past_due, canceled, unpaid, ...) plus
+    # "not_set_up" before checkout and "demo" where payments are off.
+    status: Mapped[str] = mapped_column(String(24), default="not_set_up")
+    seats: Mapped[int] = mapped_column(Integer, default=0)       # what Stripe is billing for
+    billing_email: Mapped[str | None] = mapped_column(String(200))
+    current_period_end: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    cancel_at_period_end: Mapped[bool] = mapped_column(Boolean, default=False)
+    last_event_id: Mapped[str | None] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+    @property
+    def live(self) -> bool:
+        return self.status in ("active", "trialing", "past_due")
 
 
 class LogShare(Base):

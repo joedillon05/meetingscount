@@ -22,7 +22,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request,
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from .. import confirming, sms
+from .. import confirming, phone_lines, sms
 from ..auth import audit, client_ip, current_user, require, scope_to_county
 from ..config import settings
 from ..db import SessionLocal, get_db
@@ -30,7 +30,7 @@ from ..models import (
     CheckIn, Confirmation, Confirmer, County, Meeting, MeetingSource, Role, SmsLog, SmsOptOut, User,
 )
 from ..schemas import AnswerIn, AskIn, ConfirmerIn, TestTextIn
-from ..security import normalize_phone, too_many
+from ..security import is_us_number, normalize_phone, too_many
 
 router = APIRouter(prefix="/api", tags=["confirmations"])
 
@@ -80,11 +80,27 @@ def _clean_contact(db: Session, user: User, name: str, phone: str | None,
     number = normalize_phone(phone)
     if not number or len(number) < 11:
         raise HTTPException(422, "Enter their mobile number, with the area code.")
+    if not is_us_number(number):
+        raise HTTPException(422, "ActionsCount+ can only text US mobile numbers. "
+                                 "Ask someone with a US number.")
     if normalize_phone(user.phone) == number:
         raise HTTPException(422, "That is your own number. Ask someone who was there with you.")
     if relationship not in confirming.RELATIONSHIPS:
         relationship = "other"
     return name, number, relationship
+
+
+def _line_kind(db: Session, name: str, number: str) -> str:
+    """
+    Look the number up (once; phone_lines keeps the answer). A landline
+    cannot get the text, so it stops here with a message that says so.
+    Virtual and unknown numbers go ahead; a virtual one is flagged later.
+    """
+    kind = phone_lines.check(db, number)
+    if kind == phone_lines.LANDLINE:
+        raise HTTPException(422, f"{confirming.first_name(name)}'s number looks like a landline, "
+                                 "so it can't get texts. Use their mobile number instead.")
+    return kind
 
 
 @router.post("/my/confirmers", status_code=201)
@@ -93,6 +109,7 @@ def add_confirmer(body: ConfirmerIn, request: Request, db: Session = Depends(get
     name, number, relationship = _clean_contact(db, user, body.name, body.phone, body.relationship)
     if len(_own_confirmers(db, user)) >= 10:
         raise HTTPException(409, "You can keep up to ten people. Remove one first.")
+    _line_kind(db, name, number)
     k = Confirmer(county_id=user.county_id, user_id=user.id, name=name, phone=number,
                   relationship=relationship)
     db.add(k)
@@ -130,9 +147,11 @@ def ask(checkin_id: int, body: AskIn, request: Request, background: BackgroundTa
         if not k or k.user_id != user.id or k.removed_at:
             raise HTTPException(404, "that person is not on your list")
         name, number, relationship = k.name, k.phone, k.relationship
+        kind = _line_kind(db, name, number)
     else:
         name, number, relationship = _clean_contact(db, user, body.name or "", body.phone,
                                                     body.relationship or "other")
+        kind = _line_kind(db, name, number)
         k = None
         if body.save:
             # The same number again is the same person: keep one row, with
@@ -162,7 +181,8 @@ def ask(checkin_id: int, body: AskIn, request: Request, background: BackgroundTa
     token, digest = confirming.new_token()
     x = Confirmation(county_id=c.county_id, checkin_id=c.id, user_id=user.id,
                      confirmer_id=k.id if k else None, name=name, phone=number,
-                     relationship=relationship, token_hash=digest, expires_at=confirming.expires())
+                     relationship=relationship, token_hash=digest, expires_at=confirming.expires(),
+                     line_kind=kind)
     db.add(x)
     db.commit()
     audit(db, user, "confirmation_asked", target_type="checkin", target_id=c.id,

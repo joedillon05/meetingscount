@@ -177,6 +177,45 @@ def normalize_phone(raw: str | None) -> str | None:
     return "+" + digits
 
 
+# Area codes that share the +1 country code but are not the United States.
+# A text to one of these is an international text: it costs more, and it is
+# how SMS pumping makes money off a public "send me a code" form. Canada and
+# the Caribbean nations are here; Puerto Rico, the US Virgin Islands, Guam,
+# the Northern Marianas and American Samoa are US and are not.
+NON_US_AREA_CODES = frozenset("""
+    204 226 236 249 250 257 263 289 306 343 354 365 367 368 382 387 403 416
+    418 428 431 437 438 450 460 468 474 506 514 519 537 548 579 581 584 587
+    600 604 613 622 639 647 672 683 705 709 742 753 778 780 782 807 819 825
+    867 873 879 902 905 942
+    242 246 264 268 284 345 441 473 649 658 664 721 758 767 784 809 829 849
+    868 869 876
+""".split())
+
+# Not somebody's phone: toll-free and pay-per-call numbers, and the
+# non-geographic 5XX, 600 and 700 ranges. None of them should get a code.
+NOT_A_PHONE_AREA_CODES = frozenset("""
+    800 833 844 855 866 877 888 900
+    500 521 522 523 524 525 526 527 528 529 530 531 532 533 544 566 577 588
+    700 710
+""".split())
+
+
+def is_us_number(phone: str | None) -> bool:
+    """
+    Whether this is a ten-digit US number that could be someone's phone:
+    +1, an area code and exchange that do not start with 0 or 1, and an area
+    code in the United States, not Canada, the Caribbean, toll-free or
+    premium. Takes the number as typed or as normalize_phone left it.
+    """
+    number = normalize_phone(phone)
+    if not number or not re.fullmatch(r"\+1[2-9]\d{2}[2-9]\d{6}", number):
+        return False
+    area = number[2:5]
+    if area[1:] == "11":                          # 211, 311 ... 911 are services
+        return False
+    return area not in NON_US_AREA_CODES and area not in NOT_A_PHONE_AREA_CODES
+
+
 # --------------------------------------------------------------------------- #
 # Rate limiting
 # --------------------------------------------------------------------------- #

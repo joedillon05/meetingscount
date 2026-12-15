@@ -81,6 +81,14 @@ class Settings:
     TWILIO_ACCOUNT_SID: str = os.environ.get("MC_TWILIO_ACCOUNT_SID", "")
     TWILIO_AUTH_TOKEN: str = os.environ.get("MC_TWILIO_AUTH_TOKEN", "")
     TWILIO_FROM: str = os.environ.get("MC_TWILIO_FROM", "")
+    # Check what kind of line a confirmer's number is (Twilio Lookup, line
+    # type intelligence), once per number when it is added. Landlines are
+    # refused, virtual numbers are flagged for the officer. On whenever the
+    # Twilio account above is set; MC_PHONE_LOOKUP=0 turns it off. About
+    # $0.008 a number at Twilio's list price, and each number is looked up
+    # once and kept for PHONE_LOOKUP_DAYS.
+    PHONE_LOOKUP: bool = _bool("MC_PHONE_LOOKUP", True)
+    PHONE_LOOKUP_DAYS: int = int(os.environ.get("MC_PHONE_LOOKUP_DAYS", "180"))
 
     # Demo mode lists its accounts on the sign-in screen, so anyone who opens
     # it can sign in as a participant and type in a number to be texted. With
@@ -134,10 +142,19 @@ class Settings:
     STRIPE_WEBHOOK_SECRET: str = os.environ.get("MC_STRIPE_WEBHOOK_SECRET", "")
     STRIPE_PRICE_ID: str = os.environ.get("MC_STRIPE_PRICE_ID", "")
     STRIPE_TRIAL_DAYS: int = int(os.environ.get("MC_STRIPE_TRIAL_DAYS", "0"))
+    # What a court pays: a recurring price per enrolled participant
+    # (price_..., per unit, monthly), sold to a county admin on the Court
+    # page. Unset, the Court page shows the court's participants and says
+    # payment is not set up. Same secret key and webhook as above.
+    STRIPE_COURT_PRICE_ID: str = os.environ.get("MC_STRIPE_COURT_PRICE_ID", "")
 
     @property
     def stripe_configured(self) -> bool:
         return self.PAYMENTS and bool(self.STRIPE_SECRET_KEY and self.STRIPE_PRICE_ID)
+
+    @property
+    def court_billing_configured(self) -> bool:
+        return self.PAYMENTS and bool(self.STRIPE_SECRET_KEY and self.STRIPE_COURT_PRICE_ID)
 
     @property
     def redirect_from(self) -> set[str]:
@@ -146,6 +163,10 @@ class Settings:
     @property
     def sms_configured(self) -> bool:
         return bool(self.TWILIO_ACCOUNT_SID and self.TWILIO_AUTH_TOKEN and self.TWILIO_FROM)
+
+    @property
+    def phone_lookup_configured(self) -> bool:
+        return self.PHONE_LOOKUP and bool(self.TWILIO_ACCOUNT_SID and self.TWILIO_AUTH_TOKEN)
 
     @property
     def email_configured(self) -> bool:

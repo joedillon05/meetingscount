@@ -87,6 +87,25 @@ someone says a text never came.
 Expect about a cent per message segment and a few dollars a month for the
 number, at Twilio's current prices. A confirmation ask is two segments.
 
+### What kind of line a confirmer's number is
+
+When a participant adds someone to confirm their check-ins, the app asks
+Twilio Lookup (line type intelligence) what kind of line the number is,
+using the same account SID and auth token. Nothing else to set up.
+
+- **Landline** (or toll-free, pager, voicemail): refused with a message, since
+  it can't get the text.
+- **Virtual number** (Google Voice, TextNow and the like): allowed, and the
+  officer sees "virtual number" next to whatever that person answered, in the
+  review queue, on the record and in reports. It never rejects a check-in.
+- **Mobile**, or anything Lookup can't settle (an outage, an error): allowed
+  and not flagged. Our outage never blocks a participant.
+
+Each number is looked up once and kept for 180 days (`MC_PHONE_LOOKUP_DAYS`);
+a failed lookup is retried after a day. At about $0.008 a lookup, that is
+cents a month. `MC_PHONE_LOOKUP=0` turns it off. If the Twilio account can't
+use Lookup, every number counts as unknown and nothing changes for anyone.
+
 ### Check-out reminders
 
 Fifteen minutes before a meeting ends (`MC_CHECKOUT_REMINDER_MIN`, 0 turns
@@ -238,6 +257,38 @@ amount is yours to set.
 Note that no card number, expiry or CVC ever reaches this app. Checkout and
 the portal are Stripe pages on Stripe's domain; the app stores a customer
 id, a subscription id and a status word.
+
+### What courts pay
+
+A county's admin pays for its participants on the **Court** page of the
+staff dashboard. The plan is one Stripe price per enrolled participant per
+month, kept apart from the self-serve price:
+
+1. **Products → Add product.** "ActionsCount+ for courts", a **recurring**,
+   **per-unit** monthly price, such as $9. Copy its `price_...` id.
+2. `fly secrets set MC_STRIPE_COURT_PRICE_ID=price_...` The secret key and
+   webhook above serve both; the webhook needs no new events, though adding
+   `invoice.paid` and `invoice.payment_failed` puts them in the audit log.
+3. **Settings → Billing → Customer portal**, as above, so **Manage billing**
+   works for courts too. Turn on **ACH Direct Debit** under Payment methods
+   if courts should be able to pay from a bank account.
+
+The admin chooses **Pay by card or bank account** (Stripe's checkout,
+charged each month) or **Send us invoices, net 30** (Stripe emails an invoice
+each month to the billing email; the court pays from the invoice's link,
+which also shows on the Court page with a **Pay** button). The quantity
+starts at the participants enrolled that day: active accounts whose order
+has not ended. When the roster changes the page says so, and **Bill for N
+participants** changes the quantity, with Stripe prorating the difference
+onto the next bill. Unset, the Court page still shows the participants and
+says payments are off.
+
+Judges and clerks get their own logins with the court role: the county admin
+adds them from **Staff** (role "Judge or clerk"), or
+`python tools/make_staff.py --name "Judge Ortiz" --email ortiz@county.gov --role court --county "Washtenaw County"`.
+They see the Court page only, and can pay an open invoice from it; the admin
+sets up and changes how the court pays. On Postgres, migration
+`015_court_role` adds the role to the enum.
 
 ## Moving people over from the old site
 
