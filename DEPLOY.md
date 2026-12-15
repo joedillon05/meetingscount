@@ -106,6 +106,22 @@ a failed lookup is retried after a day. At about $0.008 a lookup, that is
 cents a month. `MC_PHONE_LOOKUP=0` turns it off. If the Twilio account can't
 use Lookup, every number counts as unknown and nothing changes for anyone.
 
+### Check-out reminders
+
+Fifteen minutes before a meeting ends (`MC_CHECKOUT_REMINDER_MIN`, 0 turns
+it off), anyone checked in and not yet checked out gets one text saying when
+the meeting ends and to tap **Check out** once it's over. It warns that
+checking out more than 10 minutes early is flagged. One text per check-in,
+logged like every other text as `checkout_reminder`, and STOP is honoured.
+
+The reminder is sent by the app itself, once a minute, **only while the
+machine is awake**. A suspended machine sends nothing, and a reminder that
+came due while it slept is skipped (never sent late). So `fly.toml` keeps one
+machine running at all times: `min_machines_running = 1`. A shared-cpu-1x
+with 512 MB that never sleeps is about $3.70 a month at Fly's list price
+(December 2026, Ashburn; Chicago may differ a little). Setting it back to 0
+lets Fly suspend a quiet machine again and makes reminders hit or miss.
+
 ## Email, through SendGrid
 
 A participant can send their log by email as well as by text. Email goes

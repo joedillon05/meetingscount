@@ -112,6 +112,12 @@ class Settings:
     # How long a confirmation link stays usable.
     CONFIRM_LINK_DAYS: int = int(os.environ.get("MC_CONFIRM_LINK_DAYS", "7"))
 
+    # A text this many minutes before a meeting ends, to someone checked in
+    # and not yet checked out, so they remember to check out. 0 turns it off.
+    # It goes out only while the app is awake: see "Check-out reminders" in
+    # DEPLOY.md.
+    CHECKOUT_REMINDER_MIN: int = int(os.environ.get("MC_CHECKOUT_REMINDER_MIN", "15"))
+
     # Email goes through SendGrid (Twilio's email service). Unset means
     # nothing is sent and the email option does not show. MC_EMAIL_FROM has
     # to be an address SendGrid has verified, such as

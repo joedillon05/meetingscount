@@ -39,7 +39,7 @@ primary_region = "ord"            # Chicago, the closest region to Michigan
   force_https = true              # phones only hand out GPS over https
   auto_stop_machines = "suspend"
   auto_start_machines = true
-  min_machines_running = 0
+  min_machines_running = 1        # one always awake: check-out reminders only go out while it is (DEPLOY.md)
 
 [[mounts]]
   source = "mc_data"
