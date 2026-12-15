@@ -87,6 +87,21 @@ someone says a text never came.
 Expect about a cent per message segment and a few dollars a month for the
 number, at Twilio's current prices. A confirmation ask is two segments.
 
+### Check-out reminders
+
+Fifteen minutes before a meeting ends (`MC_CHECKOUT_REMINDER_MIN`, 0 turns
+it off), anyone checked in and not yet checked out gets one text saying when
+the meeting ends and to tap **Check out** once it's over. It warns that
+checking out more than 10 minutes early is flagged. One text per check-in,
+logged like every other text as `checkout_reminder`, and STOP is honoured.
+
+The reminder is sent by the app itself, once a minute, **only while the
+machine is awake**. With `min_machines_running = 0` in `fly.toml`, Fly
+suspends a quiet machine after a few minutes, so a reminder due while it
+sleeps is skipped (never sent late). For reminders to be dependable, keep one
+machine running: `min_machines_running = 1`, about $2 a month for a
+shared-cpu-1x with 512 MB at Fly's list price.
+
 ## Email, through SendGrid
 
 A participant can send their log by email as well as by text. Email goes
