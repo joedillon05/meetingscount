@@ -30,7 +30,7 @@ from ..models import (
     CheckIn, Confirmation, Confirmer, County, Meeting, MeetingSource, Role, SmsLog, SmsOptOut, User,
 )
 from ..schemas import AnswerIn, AskIn, ConfirmerIn, TestTextIn
-from ..security import normalize_phone, too_many
+from ..security import is_us_number, normalize_phone, too_many
 
 router = APIRouter(prefix="/api", tags=["confirmations"])
 
@@ -80,6 +80,9 @@ def _clean_contact(db: Session, user: User, name: str, phone: str | None,
     number = normalize_phone(phone)
     if not number or len(number) < 11:
         raise HTTPException(422, "Enter their mobile number, with the area code.")
+    if not is_us_number(number):
+        raise HTTPException(422, "ActionsCount+ can only text US mobile numbers. "
+                                 "Ask someone with a US number.")
     if normalize_phone(user.phone) == number:
         raise HTTPException(422, "That is your own number. Ask someone who was there with you.")
     if relationship not in confirming.RELATIONSHIPS:

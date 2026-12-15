@@ -28,7 +28,7 @@ from ..config import settings
 from ..db import SessionLocal, get_db
 from ..models import County, LogShare, Participant, User
 from ..schemas import ShareIn
-from ..security import normalize_phone, token_hash, too_many
+from ..security import is_us_number, normalize_phone, token_hash, too_many
 from .reports import _build
 
 router = APIRouter(prefix="/api", tags=["sharing"])
@@ -95,6 +95,9 @@ def share(body: ShareIn, request: Request, background: BackgroundTasks,
     address = mail.normalize(body.email) if (body.email or "").strip() else None
     if (body.phone or "").strip() and (not number or len(number) < 11):
         raise HTTPException(422, "Enter their mobile number, with the area code.")
+    if number and not is_us_number(number):
+        raise HTTPException(422, "ActionsCount+ can only text US mobile numbers. "
+                                 "Send it by email instead.")
     if (body.email or "").strip() and not address:
         raise HTTPException(422, "That email address does not look right.")
     if not number and not address:

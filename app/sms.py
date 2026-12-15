@@ -11,6 +11,10 @@ codes are read out by an officer and confirmation links show on screen. A
 demo with Twilio set up texts only the numbers in MC_SMS_ALLOW, because its
 sign-in screen hands out accounts to whoever opens it.
 
+Only US numbers are texted (security.is_us_number). Anything else, Canada
+and the Caribbean's +1 numbers included, is logged as skipped and never
+reaches Twilio, so no form can be used to send costly overseas texts.
+
 Every attempt lands in sms_log with the status Twilio gave it, so a county
 can answer "did that text go out" without anyone's inbox. The body is kept
 with any link token blanked out, so a copy of the log is not a stack of
@@ -38,7 +42,7 @@ from sqlalchemy.orm import Session
 
 from .config import settings
 from .models import SmsLog, SmsOptOut
-from .security import normalize_phone
+from .security import is_us_number, normalize_phone
 
 log = logging.getLogger("meetingscount.sms")
 
@@ -121,7 +125,7 @@ def allowed(phone: str | None) -> bool:
 
 def can_text(phone: str | None) -> bool:
     """Whether a text to this number would go out, opt-outs aside."""
-    return settings.sms_configured and allowed(phone)
+    return settings.sms_configured and allowed(phone) and is_us_number(phone)
 
 
 def redact(body: str) -> str:
@@ -180,6 +184,8 @@ def send(db: Session, to: str | None, body: str, *, purpose: str, user_id: int |
                  purpose=purpose, body=redact(body)[:600], status="queued")
     if not phone:
         row.status, row.error = "failed", "no usable phone number"
+    elif not is_us_number(phone):
+        row.status, row.error = "skipped", "only US numbers are texted"
     elif opted_out(db, phone):
         row.status, row.error = "skipped", "this number asked not to be texted"
     elif settings.sms_configured and not allowed(phone):
