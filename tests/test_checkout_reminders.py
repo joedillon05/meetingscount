@@ -33,8 +33,12 @@ def _phone_of(uid):
         db.close()
 
 
-def _reminders_to(phones, uid):
-    return [b for b in phones.to(sms.normalize_phone(_phone_of(uid))) if "tap Check out" in b]
+def _reminders_to(phones, uid, meeting):
+    """Reminders this person got about this meeting. The seeded demo has a
+    meeting on right now too, and a run with a later `now` can remind its
+    people as well, so a test only counts texts about its own meeting."""
+    return [b for b in phones.to(sms.normalize_phone(_phone_of(uid)))
+            if "tap Check out" in b and f"{meeting} ends at" in b]
 
 
 def _meeting_ending_in(client, officer, minutes, name, duration=60):
@@ -49,17 +53,17 @@ def test_someone_still_checked_in_gets_one_reminder_before_the_end(client, ids, 
     now = datetime.now(timezone.utc)
 
     reminders.run_once(now)
-    assert _reminders_to(phones, who) == [], "too early at 40 minutes before the end"
+    assert _reminders_to(phones, who, "Reminder loop") == [], "too early at 40 minutes before the end"
     later = now + timedelta(minutes=27)                  # 13 minutes before the end
     reminders.run_once(later)
-    texts = _reminders_to(phones, who)
+    texts = _reminders_to(phones, who, "Reminder loop")
     assert len(texts) == 1
     assert "Reminder loop ends at" in texts[0] and "https://app.example/" in texts[0]
     assert "more than 10 min early" in texts[0]
 
     reminders.run_once(later + timedelta(minutes=1))
     reminders.run_once(later + timedelta(minutes=5))
-    assert len(_reminders_to(phones, who)) == 1, "never twice for one check-in"
+    assert len(_reminders_to(phones, who, "Reminder loop")) == 1, "never twice for one check-in"
 
 
 def test_nobody_who_checked_out_or_whose_meeting_ended_gets_one(client, ids, phones):
@@ -73,9 +77,9 @@ def test_nobody_who_checked_out_or_whose_meeting_ended_gets_one(client, ids, pho
 
     now = datetime.now(timezone.utc)
     reminders.run_once(now)
-    assert _reminders_to(phones, out) == []
+    assert _reminders_to(phones, out, "Already out") == []
     reminders.run_once(now + timedelta(minutes=55))       # after the meeting ended: never late
-    assert _reminders_to(phones, late) == []
+    assert _reminders_to(phones, late, "Ends later") == []
 
 
 def test_off_when_set_to_zero_or_texting_is_not_set_up(client, ids, phones, monkeypatch):
@@ -87,7 +91,7 @@ def test_off_when_set_to_zero_or_texting_is_not_set_up(client, ids, phones, monk
     monkeypatch.setattr(settings, "CHECKOUT_REMINDER_MIN", 15)
     monkeypatch.setattr(settings, "TWILIO_FROM", "")
     assert reminders.run_once() == 0
-    assert _reminders_to(phones, who) == []
+    assert _reminders_to(phones, who, "Switched off") == []
 
 
 def test_a_number_that_said_stop_is_logged_and_not_tried_again(client, ids, phones):
@@ -99,14 +103,16 @@ def test_a_number_that_said_stop_is_logged_and_not_tried_again(client, ids, phon
     finally:
         db.close()
     m = _meeting_ending_in(client, ids["officer"], 10, "Said stop")
+    since = datetime.now(timezone.utc)
     _checked_in(client, who, m["id"], out=False)
     reminders.run_once()
     reminders.run_once()
-    assert _reminders_to(phones, who) == []
+    assert _reminders_to(phones, who, "Said stop") == []
     db = SessionLocal()
     try:
         rows = db.query(SmsLog).filter(SmsLog.user_id == who,
-                                       SmsLog.purpose == reminders.PURPOSE).all()
+                                       SmsLog.purpose == reminders.PURPOSE,
+                                       SmsLog.created_at >= since).all()
         assert len(rows) == 1 and rows[0].status == "skipped"
         sms.opt_in(db, number)
     finally:

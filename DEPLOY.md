@@ -96,11 +96,12 @@ checking out more than 10 minutes early is flagged. One text per check-in,
 logged like every other text as `checkout_reminder`, and STOP is honoured.
 
 The reminder is sent by the app itself, once a minute, **only while the
-machine is awake**. With `min_machines_running = 0` in `fly.toml`, Fly
-suspends a quiet machine after a few minutes, so a reminder due while it
-sleeps is skipped (never sent late). For reminders to be dependable, keep one
-machine running: `min_machines_running = 1`, about $2 a month for a
-shared-cpu-1x with 512 MB at Fly's list price.
+machine is awake**. A suspended machine sends nothing, and a reminder that
+came due while it slept is skipped (never sent late). So `fly.toml` keeps one
+machine running at all times: `min_machines_running = 1`. A shared-cpu-1x
+with 512 MB that never sleeps is about $3.70 a month at Fly's list price
+(December 2026, Ashburn; Chicago may differ a little). Setting it back to 0
+lets Fly suspend a quiet machine again and makes reminders hit or miss.
 
 ## Email, through SendGrid
 

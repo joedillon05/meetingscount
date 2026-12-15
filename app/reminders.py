@@ -16,10 +16,10 @@ Who gets one:
 sms.send does the rest: opt-outs, US numbers only, the demo allow list, and
 the log. With texting not set up, nothing runs and nothing is logged.
 
-It runs every minute while the app is awake (app/main.py). On Fly with
-min_machines_running = 0 a quiet machine is suspended, and a suspended
+It runs every minute while the app is awake (app/main.py). A suspended
 machine sends nothing; a reminder that would have gone while it slept is
-skipped once the meeting has ended, never sent late. See "Check-out
+skipped once the meeting has ended, never sent late. That is why fly.toml
+keeps one machine running (min_machines_running = 1). See "Check-out
 reminders" in DEPLOY.md.
 """
 from __future__ import annotations
