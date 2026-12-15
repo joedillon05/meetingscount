@@ -55,6 +55,16 @@ def lookup(phones, monkeypatch):
     monkeypatch.setattr(phone_lines, "client", None)
 
 
+@pytest.fixture(autouse=True)
+def pat_saves_nobody_for_later(client):
+    """The database is shared by the whole run, and other tests expect Pat to
+    start with no saved people, so take away the ones each test here saved."""
+    yield
+    pat = _named(client, "Pat Moreau")
+    for k in client.get("/api/my/confirmers", headers=as_(pat)).json():
+        client.delete(f"/api/my/confirmers/{k['id']}", headers=as_(pat))
+
+
 def _e164(number):
     from app.security import normalize_phone
     return normalize_phone(number)
