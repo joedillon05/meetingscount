@@ -19,6 +19,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from . import phone_lines
 from .config import settings
 from .models import CheckIn, Confirmation, ConfirmationStatus, Meeting, User
 from .security import token_hash
@@ -194,6 +195,9 @@ def confirmation_out(x: Confirmation) -> dict:
         "asked_at": x.asked_at.isoformat(), "expires_at": x.expires_at.isoformat(),
         "answered_at": x.answered_at.isoformat() if x.answered_at else None,
         "answered_via": x.answered_via, "answer_note": x.answer_note,
+        # A virtual number is worth a second look from the officer; it never
+        # decides anything on its own.
+        "line": x.line_kind, "virtual_number": x.line_kind == phone_lines.VIRTUAL,
     }
 
 
@@ -207,6 +211,8 @@ def words(x: Confirmation | None, tz: str) -> str | None:
     if x is None:
         return None
     who = f"{x.name} ({relationship_words(x.relationship)})"
+    if x.line_kind == phone_lines.VIRTUAL:
+        who += ", on a virtual number,"
     if x.state == "confirmed":
         return f"{who} confirmed by text {on_words(x.answered_at, tz)}"
     if x.state == "declined":

@@ -359,7 +359,7 @@ function vouchLine(x) {
   if (!x) return '';
   const look = { confirmed: ['ok', 'check', 'confirmed by text'], declined: ['bad', 'x', 'could not confirm it'],
     asked: ['warn', 'clock', 'was asked to confirm, no answer yet'], expired: ['neutral', 'clock', 'was asked to confirm and did not answer'] }[x.state];
-  return `<p class="vouchline tone-${look[0]}">${icon(look[1])} <span>${esc(x.name)} (${esc(x.relationship_words)}) ${look[2]}${
+  return `<p class="vouchline tone-${look[0]}">${icon(look[1])} <span>${esc(x.name)} (${esc(x.relationship_words)})${x.virtual_number ? ', on a virtual number,' : ''} ${look[2]}${
     x.answered_at ? `, ${esc(dateTime(x.answered_at))}` : ''}${x.answer_note ? `: "${esc(x.answer_note)}"` : ''}</span></p>`;
 }
 

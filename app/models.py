@@ -432,6 +432,9 @@ class Confirmation(Base):
     answered_via: Mapped[str | None] = mapped_column(String(16))     # link | text
     answer_note: Mapped[str | None] = mapped_column(String(400))
     answer_ip: Mapped[str | None] = mapped_column(String(64))
+    # What kind of line the number was when asked (phone_lines.Kind):
+    # mobile, virtual or unknown. Copied so the record keeps it.
+    line_kind: Mapped[str | None] = mapped_column(String(16))
 
     @property
     def open(self) -> bool:
@@ -444,6 +447,22 @@ class Confirmation(Base):
         if self.status == ConfirmationStatus.asked and self.expires_at <= utcnow():
             return "expired"
         return self.status.value
+
+
+class PhoneLine(Base):
+    """
+    What Twilio Lookup said a number is, kept so each number is looked up
+    (and paid for) once. `kind` is ours: mobile, landline, virtual or
+    unknown. `line_type` is Twilio's own word, for the record.
+    """
+    __tablename__ = "phone_lines"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    phone: Mapped[str] = mapped_column(String(32), unique=True, index=True)
+    kind: Mapped[str] = mapped_column(String(16))
+    line_type: Mapped[str | None] = mapped_column(String(32))
+    carrier: Mapped[str | None] = mapped_column(String(120))
+    error: Mapped[str | None] = mapped_column(String(300))
+    checked_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
 
 
 class SmsLog(Base):
