@@ -151,12 +151,15 @@ def seed(reset: bool = True) -> dict:
             User(county_id=county.id, role=Role.officer, name="Officer Chen",
                  email="chen@example.gov"),
         ]
-        # Demo staff can sign in. One password for all three, printed on the
+        # A judge, who sees the Court page and nothing else.
+        judge = User(county_id=county.id, role=Role.court, name="Judge Alvarez",
+                     email="alvarez@example.gov")
+        # Demo staff can sign in. One password for all of them, printed on the
         # sign-in screen while MC_DEMO is on, and meaningless anywhere real.
-        for person in (admin, *officers):
+        for person in (admin, *officers, judge):
             person.password_hash = hash_password(DEMO_PASSWORD)
             person.password_set_at = now
-        db.add_all([admin, *officers])
+        db.add_all([admin, *officers, judge])
         db.flush()
 
         # --- meetings: three weeks back, weekly, plus one open right now ---
@@ -249,7 +252,7 @@ def seed(reset: bool = True) -> dict:
 
         counts = {
             "counties": 1, "programs": len(programs),
-            "staff": 1 + len(officers), "participants": len(participants),
+            "staff": 2 + len(officers), "participants": len(participants),
             "meetings": len(meetings), "checkins": db.query(CheckIn).count(),
             "reviews": db.query(Review).count(), "disputes": db.query(Dispute).count(),
             "confirmations": db.query(Confirmation).count(),

@@ -128,10 +128,19 @@ class Settings:
     STRIPE_WEBHOOK_SECRET: str = os.environ.get("MC_STRIPE_WEBHOOK_SECRET", "")
     STRIPE_PRICE_ID: str = os.environ.get("MC_STRIPE_PRICE_ID", "")
     STRIPE_TRIAL_DAYS: int = int(os.environ.get("MC_STRIPE_TRIAL_DAYS", "0"))
+    # What a court pays: a recurring price per enrolled participant
+    # (price_..., per unit, monthly), sold to a county admin on the Court
+    # page. Unset, the Court page shows the court's participants and says
+    # payment is not set up. Same secret key and webhook as above.
+    STRIPE_COURT_PRICE_ID: str = os.environ.get("MC_STRIPE_COURT_PRICE_ID", "")
 
     @property
     def stripe_configured(self) -> bool:
         return self.PAYMENTS and bool(self.STRIPE_SECRET_KEY and self.STRIPE_PRICE_ID)
+
+    @property
+    def court_billing_configured(self) -> bool:
+        return self.PAYMENTS and bool(self.STRIPE_SECRET_KEY and self.STRIPE_COURT_PRICE_ID)
 
     @property
     def redirect_from(self) -> set[str]:

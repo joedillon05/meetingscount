@@ -6,7 +6,7 @@
 
 import {
   $, $$, ago, dateTime, devIdentity, esc, feet, icon, makeApi, makeDownload, monthDay,
-  plural, setTimeZone, sheet, shortDay, time, toast,
+  longDate, plural, setTimeZone, sheet, shortDay, time, toast,
 } from './lib.js';
 import { mountQueue, unmountQueue } from './queue.js';
 import { mountTeam, unmountTeam } from './team.js';
@@ -57,6 +57,7 @@ async function boot() {
   renderShell();
   window.addEventListener('hashchange', route);
   route();
+  if (courtOnly()) return;                    // no review queue to count
   refreshBadge();
   setInterval(() => { if (!document.hidden) refreshBadge(); }, 60_000);
 }
@@ -67,20 +68,25 @@ const ctx = {
   onChange: counts => setBadge(counts.open),
 };
 
+/* A judge or clerk: the Court page is the whole dashboard. */
+const courtOnly = () => S.me?.role === 'court';
+
 function renderShell() {
   const admin = S.me.role === 'admin' || S.me.role === 'superuser';
   app.innerHTML = `
     <header class="top">
-      <a class="brand" href="#caseload">${logo()}<span>ActionsCount+</span></a>
+      <a class="brand" href="#${courtOnly() ? 'court' : 'caseload'}">${logo()}<span>ActionsCount+</span></a>
       ${S.me.county ? `<span class="org">${esc(S.me.county)}</span>` : ''}
       <nav class="nav" aria-label="Sections">
+        ${courtOnly() ? `<a data-nav="court" href="#court">${icon('shield')}<span>Court</span></a>` : `
         <a data-nav="caseload" href="#caseload">${icon('users')}<span>Caseload</span></a>
         <a data-nav="queue" href="#queue">${icon('inbox')}<span>Review queue</span><span class="count" id="qcount" hidden></span></a>
         <a data-nav="meetings" href="#meetings">${icon('calendar')}<span>Meetings</span></a>
-        ${admin ? `<a data-nav="staff" href="#staff">${icon('users')}<span>Staff</span></a>
+        ${admin ? `<a data-nav="court" href="#court">${icon('shield')}<span>Court</span></a>
+        <a data-nav="staff" href="#staff">${icon('users')}<span>Staff</span></a>
         <a data-nav="audit" href="#audit">${icon('scroll')}<span>Audit log</span></a>
         <a data-nav="texts" href="#texts">${icon('note')}<span>Texts</span></a>` : ''}
-        ${S.me.role === 'superuser' ? `<a data-nav="team" href="#team">${icon('briefcase')}<span>Team</span></a>` : ''}
+        ${S.me.role === 'superuser' ? `<a data-nav="team" href="#team">${icon('briefcase')}<span>Team</span></a>` : ''}`}
       </nav>
       <span class="spacer"></span>
       ${S.staff ? `<a class="navlink" href="/ops">Ops</a><a class="navlink" href="/">Phone app</a>
@@ -112,6 +118,7 @@ function logo() {
 }
 
 function route() {
+  if (courtOnly() && !location.hash.startsWith('#court')) { history.replaceState(null, '', `${location.pathname}${location.search}#court`); }
   const [view = 'caseload', a, b] = (location.hash.slice(1) || 'caseload').split('/');
   if (S.view === 'queue' && view !== 'queue') unmountQueue();
   if (S.view === 'team' && view !== 'team') unmountTeam();
@@ -123,6 +130,7 @@ function route() {
   if (view === 'queue') return mountQueue(ctx, v, { tab: a || 'open', id: b ? Number(b) : null });
   if (view === 'participant') return viewParticipant(Number(a));
   if (view === 'meetings') return viewMeetings();
+  if (view === 'court') return viewCourt();
   if (view === 'staff') return viewStaff();
   if (view === 'audit') return viewAudit();
   if (view === 'texts') return viewTexts();
@@ -786,7 +794,7 @@ async function viewStaff() {
             ${u.active ? '' : '<div class="muted small">account turned off</div>'}
             ${u.must_change_password ? '<div class="muted small">has not chosen a password yet</div>' : ''}</td>
           <td class="muted">${esc(u.email || '')}</td>
-          <td>${u.role === 'admin' ? 'County admin' : 'Officer'}</td>
+          <td>${ROLE_NAME[u.role] || u.role}</td>
           <td>${u.mfa ? `<span class="badge tone-ok sm">${icon('check')} On</span>`
             : `<span class="badge tone-warn sm">${icon('alert')} Off</span>`}</td>
           <td>${u.participants || ''}</td>
@@ -802,6 +810,8 @@ async function viewStaff() {
     manageStaffSheet(rows.find(u => u.id === Number(b.dataset.manage))));
 }
 
+const ROLE_NAME = { admin: 'County admin', officer: 'Officer', court: 'Judge or clerk' };
+
 function addStaffSheet() {
   const sh = sheet(`<form class="step left" id="staffForm">
     <h2>Add a staff member</h2>
@@ -811,6 +821,7 @@ function addStaffSheet() {
     <label>Role<select name="role">
       <option value="officer">Officer: their caseload and the review queue</option>
       <option value="admin">County admin: also staff, audit log and settings</option>
+      <option value="court">Judge or clerk: the Court page only, every participant and the bill</option>
     </select></label>
     <p class="err" role="alert" hidden></p>
     <button class="btn block" type="submit">Create the account</button>
@@ -840,12 +851,12 @@ function addStaffSheet() {
 function manageStaffSheet(u) {
   const sh = sheet(`<div class="step left">
     <h2>${esc(u.name)}</h2>
-    <p class="muted">${esc(u.email || '')} · ${u.role === 'admin' ? 'County admin' : 'Officer'}${
+    <p class="muted">${esc(u.email || '')} · ${ROLE_NAME[u.role] || u.role}${
       u.participants ? ` · ${plural(u.participants, 'participant')}` : ''}</p>
     <div class="acct-rows">
       <button class="link-row" data-a="reset" type="button">${icon('refresh')}
         <span><b>Reset their password</b><br><span class="muted small">Signs them out and gives you a new one to read out</span></span></button>
-      ${u.is_you ? '' : `<button class="link-row" data-a="role" type="button">${icon('users')}
+      ${u.is_you || u.role === 'court' ? '' : `<button class="link-row" data-a="role" type="button">${icon('users')}
         <span><b>Make them ${u.role === 'admin' ? 'an officer' : 'a county admin'}</b><br>
         <span class="muted small">${u.role === 'admin' ? 'Removes access to staff, audit and settings' : 'Adds staff, audit log and settings'}</span></span></button>`}
       ${u.is_you ? '' : `<button class="link-row" data-a="toggle" type="button">${icon('back')}
@@ -969,6 +980,160 @@ async function viewTexts() {
   };
 }
 
+/* ---------- court: participants and paying ---------- */
+
+const STANDING = { active: ['Active', 'ok'], trialing: ['Free trial', 'ok'], past_due: ['Payment due', 'warn'],
+  not_set_up: ['Not set up', 'warn'], demo: ['Payments off', 'neutral'], canceled: ['Canceled', 'bad'],
+  unpaid: ['Unpaid', 'bad'], incomplete: ['Not finished', 'warn'], incomplete_expired: ['Not finished', 'bad'],
+  paused: ['Paused', 'neutral'] };
+const INVOICE = { open: ['Due', 'warn'], paid: ['Paid', 'ok'], void: ['Void', 'neutral'], uncollectible: ['Written off', 'bad'] };
+const money = (cents, cur = 'usd') => cents == null ? 'n/a' : cur === 'usd'
+  ? `$${(cents / 100).toLocaleString(undefined, { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 })}`
+  : `${(cents / 100).toFixed(2)} ${cur.toUpperCase()}`;
+const C = { filter: '', search: '' };
+
+async function viewCourt() {
+  const v = $('#view');
+  if (!['admin', 'superuser', 'court'].includes(S.me.role)) { location.hash = 'caseload'; return; }
+  loading(v);
+  // Back from Stripe's checkout: record what happened before showing anything.
+  const back = new URLSearchParams(location.search).get('court_session');
+  if (back) {
+    history.replaceState(null, '', `${location.pathname}#court`);
+    try { await api('/api/court/billing/sync', { method: 'POST', body: JSON.stringify({ session_id: back }) });
+      toast('Payment is set up. Thank you.'); }
+    catch (e) { toast(e.message); }
+  }
+  let d, b;
+  try { [d, b] = await Promise.all([api('/api/court'), api('/api/court/billing').catch(e => ({ error: e.message }))]); }
+  catch (e) { return failed(v, e); }
+  const t = d.totals, bill = b.billing || d.billing;
+  const tile = (value, label, tone = '', f = null) => `<button class="tile ${tone}" type="button" ${f !== null ? `data-cf="${f}"` : ''}>
+    <span class="tv">${value}</span><span class="tk">${label}</span></button>`;
+  v.innerHTML = `
+    <div class="page-head"><div><h1>Court</h1>
+      <p class="muted">${esc(d.county.name)} · everyone the court has enrolled, and what it pays for ActionsCount+</p></div></div>
+    <div class="tiles">
+      ${tile(t.active, 'participants enrolled', '', '')}
+      ${tile(t.met, 'on track this period', 'ok', 'met')}
+      ${tile(t.short, 'behind this period', t.short ? 'bad' : '', 'short')}
+      ${tile(t.pending, 'awaiting review', t.pending ? 'warn' : '', 'pending')}
+      ${tile(t.ended, 'order ended or account off', '', 'ended')}
+      ${bill.estimate_cents != null ? tile(money(bill.estimate_cents, bill.price?.currency), `a ${esc(bill.price?.interval || 'month')} at today's count`) : ''}
+    </div>
+    <div class="msplit">
+      <section class="card flush">
+        <div class="toolbar">
+          <div class="seg" id="courtSeg">${[['', 'All'], ['short', 'Behind'], ['pending', 'Awaiting review'], ['met', 'On track'], ['ended', 'Ended']]
+            .map(([k, l]) => `<button data-cf="${k}" class="${C.filter === k ? 'on' : ''}" type="button">${l}</button>`).join('')}</div>
+          <input type="search" id="courtQ" placeholder="Search name, case or program" value="${esc(C.search)}" aria-label="Search participants">
+          <span class="spacer"></span><span class="muted small" id="courtCount"></span>
+        </div>
+        <div class="table-wrap tall"><table class="grid">
+          <thead><tr><th scope="col">Participant</th><th scope="col">Program</th><th scope="col">Officer</th>
+            <th scope="col">Enrolled</th><th scope="col">This period</th><th scope="col">Last check-in</th><th scope="col">Status</th></tr></thead>
+          <tbody id="courtRows"></tbody></table></div>
+        ${d.programs.length > 1 ? `<p class="fine court-programs">${d.programs.map(p => `${esc(p.name)}: ${p.active}`).join(' · ')}</p>` : ''}
+      </section>
+      <div class="mside">
+        <section class="card" id="courtBill"></section>
+        <section class="card flush" id="courtInv"></section>
+      </div>
+    </div>`;
+
+  const draw = () => {
+    const q = C.search.trim().toLowerCase();
+    const shown = d.participants.filter(p =>
+      (C.filter === '' || (C.filter === 'ended' ? !p.billable : p.billable && p.overall === C.filter)) &&
+      (!q || `${p.name} ${p.case_number || ''} ${p.program || ''}`.toLowerCase().includes(q)));
+    $('#courtCount').textContent = `${shown.length} of ${d.participants.length}`;
+    $('#courtRows').innerHTML = shown.map(p => `<tr ${d.can_open_records ? `data-id="${p.participant_id}" tabindex="0"` : ''}>
+      <td><b>${esc(p.name)}</b><div class="muted small">${esc(p.case_number || '')}</div></td>
+      <td>${esc(p.program || '')}</td>
+      <td>${esc((p.officer || '').replace(/^Officer /, ''))}</td>
+      <td class="nowrap">${p.enrolled_on ? esc(monthDay(p.enrolled_on)) : ''}${p.ends_on ? `<div class="muted small">to ${esc(monthDay(p.ends_on))}</div>` : ''}</td>
+      <td><div class="reqs">${p.requirements.length ? p.requirements.map(progress).join('') : '<span class="muted small">none</span>'}</div></td>
+      <td title="${esc(p.last_checkin_at ? dateTime(p.last_checkin_at) : '')}">${esc(ago(p.last_checkin_at))}</td>
+      <td>${p.billable ? pill(p.overall) : `<span class="badge tone-neutral">${p.state === 'off' ? 'Account off' : 'Order ended'}</span>`}</td>
+    </tr>`).join('') || '<tr><td colspan="7" class="empty-row">No participants match.</td></tr>';
+  };
+  const setFilter = f => { C.filter = f; $$('#courtSeg button').forEach(x => x.classList.toggle('on', x.dataset.cf === f)); draw(); };
+  draw();
+  v.querySelector('.tiles').onclick = e => { const x = e.target.closest('[data-cf]'); if (x) setFilter(x.dataset.cf); };
+  $('#courtSeg').onclick = e => { const x = e.target.closest('[data-cf]'); if (x) setFilter(x.dataset.cf); };
+  $('#courtQ').oninput = e => { C.search = e.target.value; draw(); };
+  const open = e => { const tr = e.target.closest('tr[data-id]'); if (tr && (e.type === 'click' || e.key === 'Enter')) location.hash = `participant/${tr.dataset.id}`; };
+  $('#courtRows').onclick = open; $('#courtRows').onkeydown = open;
+  drawBilling(bill, b.invoices || [], b.error || b.problem);
+}
+
+function drawBilling(bill, invoices, problem) {
+  const box = $('#courtBill'), inv = $('#courtInv');
+  if (!box) return;
+  const [label, tone] = STANDING[bill.status] || [bill.status, 'neutral'];
+  const cur = bill.price?.currency;
+  box.innerHTML = `
+    <div class="row between"><h2 class="h2 flush">Paying for ActionsCount+</h2><span class="badge tone-${tone} sm">${esc(label)}</span></div>
+    <p class="small">${esc(bill.words)}</p>
+    <dl class="kv bal">
+      ${bill.price ? `<dt>Price</dt><dd>${esc(bill.price.label)} per participant</dd>` : ''}
+      <dt>Enrolled today</dt><dd>${plural(bill.billable, 'participant')}</dd>
+      ${bill.live ? `<dt>Billed for</dt><dd>${plural(bill.seats, 'participant')}</dd>` : ''}
+      ${bill.estimate_cents != null ? `<dt>At today's count</dt><dd>${money(bill.estimate_cents, cur)} a ${esc(bill.price.interval)}</dd>` : ''}
+      ${bill.current_period_end ? `<dt>${bill.cancel_at_period_end ? 'Ends' : 'Next bill'}</dt><dd>${esc(longDate(bill.current_period_end))}</dd>` : ''}
+      ${bill.billing_email ? `<dt>Invoices go to</dt><dd>${esc(bill.billing_email)}</dd>` : ''}
+    </dl>
+    ${bill.payments && !bill.can_change && !bill.live ? `<p class="callout warn">${icon('alert')}<span>Your county admin chooses how the court pays. Ask them to set it up from this page.</span></p>` : ''}
+    ${bill.seats_behind && bill.can_change ? `<p class="callout warn">${icon('alert')}<span>Stripe is billing for ${plural(bill.seats, 'participant')}; the court has ${bill.billable} enrolled today.</span></p>
+      <button class="btn secondary block" type="button" data-cb="seats">Bill for ${plural(bill.billable, 'participant')}</button>
+      <p class="fine">Stripe prorates the difference onto the next bill.</p>` : ''}
+    ${bill.can_set_up ? `<form class="form court-pay" id="courtPay">
+        <label>Billing email<input name="email" type="email" autocomplete="email" placeholder="finance@county.gov" value="${esc(bill.billing_email || '')}"></label>
+        <button class="btn block" type="submit" data-how="checkout">${icon('arrow')} Pay by card or bank account</button>
+        <button class="btn secondary block" type="submit" data-how="invoice">${icon('file')} Send us invoices, net 30</button>
+        <p class="fine">Card or bank payment is taken on Stripe's page and renews each month. Invoices are emailed each month and paid from the link in the email or below. Either way the bill follows the number of participants enrolled.</p>
+      </form>` : ''}
+    ${bill.can_manage ? `<button class="btn secondary block" type="button" data-cb="portal">${icon('briefcase')} Manage billing</button>
+      <p class="fine">Stripe's page: change the card or bank account, the billing email, download receipts, or cancel.</p>` : ''}`;
+
+  inv.innerHTML = `<div class="toolbar"><h2 class="h2 flush">Invoices</h2></div>
+    ${problem ? `<p class="callout warn court-inv-msg">${icon('alert')}<span>${esc(problem)}</span></p>` : ''}
+    ${invoices.length ? `<div class="table-wrap"><table class="grid">
+      <thead><tr><th scope="col">Invoice</th><th scope="col">Amount</th><th scope="col">Status</th><th scope="col"></th></tr></thead>
+      <tbody>${invoices.map(i => { const [l, tn] = INVOICE[i.status] || [i.status, 'neutral'];
+        return `<tr><td><b>${esc(i.number || i.id)}</b><div class="muted small">${esc(i.created ? longDate(i.created) : '')}${i.status === 'open' && i.due_date ? ` · due ${esc(monthDay(i.due_date))}` : ''}</div></td>
+          <td class="nowrap">${money(i.status === 'open' ? i.amount_remaining : i.amount_due, i.currency)}</td>
+          <td><span class="badge tone-${tn} sm">${esc(l)}</span></td>
+          <td class="nowrap">${i.pay_url ? `<a class="btn sm-btn" href="${esc(i.pay_url)}" target="_blank" rel="noopener">Pay</a>`
+            : i.view_url ? `<a class="linkish" href="${esc(i.view_url)}" target="_blank" rel="noopener">View</a>` : ''}
+            ${i.pdf_url ? ` <a class="linkish" href="${esc(i.pdf_url)}" target="_blank" rel="noopener">PDF</a>` : ''}</td></tr>`; }).join('')}</tbody></table></div>`
+      : `<p class="muted small court-inv-msg">${bill.payments ? 'No invoices yet. The first one appears here once payment is set up.' : 'Invoices show here once payments are switched on.'}</p>`}`;
+
+  const go = async (path, body) => {
+    const r = await api(path, { method: 'POST', body: JSON.stringify(body || {}) });
+    if (r.url) { location.href = r.url; return; }
+    drawBilling(r.billing, r.invoices || [], r.problem);
+  };
+  box.onclick = async e => {
+    const x = e.target.closest('[data-cb]'); if (!x) return;
+    x.disabled = true;
+    try { await go(x.dataset.cb === 'seats' ? '/api/court/billing/seats' : '/api/court/billing/portal');
+      if (x.dataset.cb === 'seats') toast('The plan now bills for today\'s count.'); }
+    catch (err) { x.disabled = false; toast(err.message); }
+  };
+  const form = box.querySelector('#courtPay');
+  if (form) form.onsubmit = async e => {
+    e.preventDefault();
+    const how = e.submitter?.dataset.how || 'checkout', email = form.email.value.trim();
+    if (how === 'invoice' && !email) { toast('Give the email address the invoices should go to.'); form.email.focus(); return; }
+    $$('button', form).forEach(x => { x.disabled = true; });
+    try {
+      await go(how === 'invoice' ? '/api/court/billing/invoice' : '/api/court/billing/checkout', { billing_email: email || null });
+      if (how === 'invoice') toast(`The first invoice is on its way to ${email}.`);
+    } catch (err) { $$('button', form).forEach(x => { x.disabled = false; }); toast(err.message); }
+  };
+}
+
 /* ---------- audit ---------- */
 
 const ACTIONS = {
@@ -993,6 +1158,9 @@ const ACTIONS = {
   team_add_expense: 'Added an expense',
   team_edit_expense: 'Edited an expense', team_delete_expense: 'Deleted an expense',
   team_reimburse_expense: 'Marked an expense paid back',
+  view_court: 'Opened the Court page', court_open_checkout: 'Opened Stripe checkout for the court',
+  court_start_invoicing: 'Set the court up to pay by invoice', court_checkout_returned: 'Came back from Stripe checkout',
+  court_open_portal: 'Opened the court\'s billing portal', court_update_seats: 'Changed how many participants the court pays for',
   change_password: 'Changed their password', enable_mfa: 'Turned on an authenticator app', disable_mfa: 'Turned off an authenticator app',
 };
 
@@ -1109,7 +1277,7 @@ async function loadDemoAccounts() {
   try { d = await api('/api/auth/demo-accounts'); } catch { return; }
   const list = $('#demoList');
   if (!list) return;
-  const nice = { admin: 'county admin', officer: 'probation officer' };
+  const nice = { admin: 'county admin', officer: 'probation officer', court: 'judge, Court page only' };
   list.innerHTML = d.staff.map(u => `<button type="button" class="demo-row" data-email="${esc(u.email)}">
       <span>${esc(u.name.replace(/ \(county\)$/, ''))}<span class="muted"> · ${esc(nice[u.role] || u.role)}</span></span>
       <span class="muted">use</span></button>`).join('')

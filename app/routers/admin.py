@@ -20,6 +20,9 @@ from ..security import hash_password, temp_password
 
 router = APIRouter(prefix="/api", tags=["admin"])
 STAFF = (Role.officer, Role.admin)
+# Accounts a county admin makes and manages. A court user (judge or clerk)
+# sees the Court page and nothing else; see routers/court.py.
+STAFF_ROLES = (Role.officer, Role.admin, Role.court)
 
 
 @router.get("/stats")
@@ -130,7 +133,7 @@ def demo_seed():
 def list_staff(db: Session = Depends(get_db), user: User = Depends(require(Role.admin))):
     """Who can sign in to this county, and how well protected each account is."""
     rows = db.scalars(scope_to_county(
-        select(User).where(User.role.in_([Role.officer, Role.admin])), User, user)
+        select(User).where(User.role.in_(STAFF_ROLES)), User, user)
         .order_by(User.active.desc(), User.name)).all()
     load = {}
     for p in db.scalars(scope_to_county(select(Participant), Participant, user)):
@@ -152,8 +155,8 @@ def add_staff(body: StaffIn, request: Request, db: Session = Depends(get_db),
     email = body.email.strip().lower()
     if db.scalar(select(User).where(User.email == email)):
         raise HTTPException(409, "There is already an account with that email address.")
-    if body.role not in (Role.officer, Role.admin):
-        raise HTTPException(422, "Staff are officers or admins.")
+    if body.role not in STAFF_ROLES:
+        raise HTTPException(422, "Staff are officers, admins, or court users (judges and clerks).")
     first = temp_password()
     person = User(county_id=user.county_id, role=body.role, name=body.name.strip(), email=email,
                   password_hash=hash_password(first), password_set_at=datetime.now(timezone.utc),
@@ -194,7 +197,7 @@ def update_staff(staff_id: int, body: StaffPatch, request: Request, db: Session 
     if "name" in data and data["name"]:
         person.name = data["name"].strip()
         changed.append("name")
-    if "role" in data and data["role"] in (Role.officer, Role.admin):
+    if "role" in data and data["role"] in STAFF_ROLES:
         person.role = data["role"]
         changed.append(f"role to {data['role'].value}")
     if "active" in data and data["active"] != person.active:
@@ -210,7 +213,7 @@ def update_staff(staff_id: int, body: StaffPatch, request: Request, db: Session 
 
 def _own_staff(db: Session, staff_id: int, user: User) -> User:
     person = db.get(User, staff_id)
-    if (not person or person.role not in (Role.officer, Role.admin)
+    if (not person or person.role not in STAFF_ROLES
             or (user.role != Role.superuser and person.county_id != user.county_id)):
         raise HTTPException(404, "staff member not found")
     return person
