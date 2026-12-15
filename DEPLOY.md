@@ -87,6 +87,25 @@ someone says a text never came.
 Expect about a cent per message segment and a few dollars a month for the
 number, at Twilio's current prices. A confirmation ask is two segments.
 
+### What kind of line a confirmer's number is
+
+When a participant adds someone to confirm their check-ins, the app asks
+Twilio Lookup (line type intelligence) what kind of line the number is,
+using the same account SID and auth token. Nothing else to set up.
+
+- **Landline** (or toll-free, pager, voicemail): refused with a message, since
+  it can't get the text.
+- **Virtual number** (Google Voice, TextNow and the like): allowed, and the
+  officer sees "virtual number" next to whatever that person answered, in the
+  review queue, on the record and in reports. It never rejects a check-in.
+- **Mobile**, or anything Lookup can't settle (an outage, an error): allowed
+  and not flagged. Our outage never blocks a participant.
+
+Each number is looked up once and kept for 180 days (`MC_PHONE_LOOKUP_DAYS`);
+a failed lookup is retried after a day. At about $0.008 a lookup, that is
+cents a month. `MC_PHONE_LOOKUP=0` turns it off. If the Twilio account can't
+use Lookup, every number counts as unknown and nothing changes for anyone.
+
 ## Email, through SendGrid
 
 A participant can send their log by email as well as by text. Email goes

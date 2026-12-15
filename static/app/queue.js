@@ -185,9 +185,10 @@ function vouchTag(i) {
   const x = i.confirmed_by;
   if (!x || (x.state !== 'confirmed' && x.state !== 'declined')) return '';
   const first = String(x.name).split(' ')[0];
-  return x.state === 'confirmed'
+  const virtual = x.virtual_number ? ` <span class="sig warn">${icon('alert')} virtual number</span>` : '';
+  return (x.state === 'confirmed'
     ? `<span class="sig ok">${icon('check')} ${esc(first)} said yes</span>`
-    : `<span class="sig bad">${icon('x')} ${esc(first)} said no</span>`;
+    : `<span class="sig bad">${icon('x')} ${esc(first)} said no</span>`) + virtual;
 }
 
 function renderList() {
@@ -402,7 +403,7 @@ function facts(d) {
 function vouchRow(d, row) {
   const x = d.confirmed_by;
   if (!x) return '';
-  const who = `${esc(x.name)}, ${esc(x.relationship_words)}`;
+  const who = `${esc(x.name)}, ${esc(x.relationship_words)}${x.virtual_number ? ', on a virtual number (Google Voice, TextNow and the like)' : ''}`;
   const how = x.answered_via === 'text' ? 'by text reply' : 'from the link';
   if (x.state === 'confirmed') return row('Confirmed by', 'Said yes', { passed: true, score: 1, weight: 1 }, `${who}, ${how}, ${time(x.answered_at)}`);
   if (x.state === 'declined') return row('Confirmed by', 'Said no', { passed: false, hard: true, weight: 1 }, `${who}, ${how}, ${time(x.answered_at)}`);

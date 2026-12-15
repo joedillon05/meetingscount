@@ -81,6 +81,14 @@ class Settings:
     TWILIO_ACCOUNT_SID: str = os.environ.get("MC_TWILIO_ACCOUNT_SID", "")
     TWILIO_AUTH_TOKEN: str = os.environ.get("MC_TWILIO_AUTH_TOKEN", "")
     TWILIO_FROM: str = os.environ.get("MC_TWILIO_FROM", "")
+    # Check what kind of line a confirmer's number is (Twilio Lookup, line
+    # type intelligence), once per number when it is added. Landlines are
+    # refused, virtual numbers are flagged for the officer. On whenever the
+    # Twilio account above is set; MC_PHONE_LOOKUP=0 turns it off. About
+    # $0.008 a number at Twilio's list price, and each number is looked up
+    # once and kept for PHONE_LOOKUP_DAYS.
+    PHONE_LOOKUP: bool = _bool("MC_PHONE_LOOKUP", True)
+    PHONE_LOOKUP_DAYS: int = int(os.environ.get("MC_PHONE_LOOKUP_DAYS", "180"))
 
     # Demo mode lists its accounts on the sign-in screen, so anyone who opens
     # it can sign in as a participant and type in a number to be texted. With
@@ -149,6 +157,10 @@ class Settings:
     @property
     def sms_configured(self) -> bool:
         return bool(self.TWILIO_ACCOUNT_SID and self.TWILIO_AUTH_TOKEN and self.TWILIO_FROM)
+
+    @property
+    def phone_lookup_configured(self) -> bool:
+        return self.PHONE_LOOKUP and bool(self.TWILIO_ACCOUNT_SID and self.TWILIO_AUTH_TOKEN)
 
     @property
     def email_configured(self) -> bool:

@@ -8,6 +8,7 @@ _tmp = tempfile.mkdtemp()
 os.environ["MC_DATABASE_URL"] = f"sqlite:///{_tmp}/test.db"
 os.environ["MC_DEMO"] = "1"
 os.environ["MC_DEV_AUTH"] = "1"
+os.environ["MC_PHONE_LOOKUP"] = "0"     # no test ever calls Twilio Lookup; tests that need it fake it
 
 
 @pytest.fixture(scope="session")
