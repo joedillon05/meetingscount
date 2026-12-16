@@ -84,6 +84,10 @@ function explain(r, c) {
       return `At check-out you were ${feet(d.distance_ft)} from the meeting.`;
     case 'checkout_time':
       return `You checked out ${duration(d.minutes_before_end)} before the meeting ended.`;
+    case 'location_pattern':
+      return r.passed
+        ? 'Nothing about your location looked typed in or faked.'
+        : `Your phone's location looked unusual: ${r.reason.replace(/^[^:]*: /, '')}. Your officer will take a look, and you can add a note to explain.`;
     default:
       return r.reason;
   }
@@ -812,7 +816,8 @@ function diagram(c) {
    not a pass or a fail, and gets a neutral mark rather than a green tick. */
 const isInert = r => r.name === 'network' && /not configured/.test(r.reason);
 const checkLine = c => r => {
-  const kind = isInert(r) || r.weight === 0 && r.name !== 'checkout_distance' ? 'info' : r.passed ? 'ok' : 'no';
+  const flagged = r.name === 'location_pattern' && !r.passed;
+  const kind = isInert(r) || r.weight === 0 && r.name !== 'checkout_distance' && !flagged ? 'info' : r.passed ? 'ok' : 'no';
   const ic = { ok: 'check', no: 'x', info: 'note' }[kind];
   return `<li class="${kind}">${icon(ic)}<span>${esc(explain(r, c))}</span></li>`;
 };

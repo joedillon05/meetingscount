@@ -9,6 +9,7 @@ os.environ["MC_DATABASE_URL"] = f"sqlite:///{_tmp}/test.db"
 os.environ["MC_DEMO"] = "1"
 os.environ["MC_DEV_AUTH"] = "1"
 os.environ["MC_PHONE_LOOKUP"] = "0"     # no test ever calls Twilio Lookup; tests that need it fake it
+os.environ["MC_SPOOF_FLAGS"] = "0"     # test check-ins use round, repeated pins; test_spoof_flags turns it on
 
 
 @pytest.fixture(scope="session")

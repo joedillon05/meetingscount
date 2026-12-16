@@ -90,6 +90,13 @@ class Settings:
     PHONE_LOOKUP: bool = _bool("MC_PHONE_LOOKUP", True)
     PHONE_LOOKUP_DAYS: int = int(os.environ.get("MC_PHONE_LOOKUP_DAYS", "180"))
 
+    # Flag check-ins whose location looks typed in or faked (exactly on the
+    # meeting's pin, the same spot to the centimetre as an earlier visit,
+    # round numbers, impossible accuracy or impossible travel). It only ever
+    # sends a check-in to the review queue; it never rejects one. Simulator
+    # check-ins in demo mode are never checked. MC_SPOOF_FLAGS=0 turns it off.
+    SPOOF_FLAGS: bool = _bool("MC_SPOOF_FLAGS", True)
+
     # Demo mode lists its accounts on the sign-in screen, so anyone who opens
     # it can sign in as a participant and type in a number to be texted. With
     # Twilio set up in demo mode, texts go only to the numbers listed here,
