@@ -1,5 +1,5 @@
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const COLOR = { confirmed:'#2d9358', flagged:'#cf9312', rejected:'#cc4436' };
+const COLOR = { confirmed:'#14a372', flagged:'#de9d16', rejected:'#df4430' };
 const ICON = { confirmed:'✓', flagged:'!', rejected:'✕' };
 const FT = 3.28084, M_DEG = 111320;
 let checkins = [], meetings = [], byId = {}, people = [];
@@ -66,8 +66,8 @@ function draw() {
   layer = L.featureGroup().addTo(map); markers = {};
   const mid = $('#meetingFilter').value;
   meetings.filter(m => !mid || m.id == mid).forEach(m => {
-    L.circle([m.lat, m.lng], { radius:m.radius_ft / FT, color:'#1c1a16', weight:1, dashArray:'4', fillOpacity:.04 }).addTo(layer);
-    L.circleMarker([m.lat, m.lng], { radius:6, color:'#1c1a16', fillOpacity:1 }).addTo(layer)
+    L.circle([m.lat, m.lng], { radius:m.radius_ft / FT, color:'#0d1513', weight:1, dashArray:'4', fillOpacity:.04 }).addTo(layer);
+    L.circleMarker([m.lat, m.lng], { radius:6, color:'#0d1513', fillOpacity:1 }).addTo(layer)
       .bindPopup(`<b>${esc(m.name)}</b><br>${new Date(m.starts_at).toLocaleString()}<br>${m.radius_ft} ft · ±${m.time_window_min} min`);
   });
   const cs = visible();
@@ -118,8 +118,8 @@ function drawSim() {
   const m = byId[$('#simMeeting').value], p = simPos();
   if (!m || !p) { $('#simPreview').textContent = where === 'map' ? 'Right-click the map to place them.' : ''; return; }
   const acc = Number($('#simAcc').value);
-  L.circle([p.lat, p.lng], { radius:acc, color:'#2747a8', weight:1, fillOpacity:.1 }).addTo(simLayer);
-  L.circleMarker([p.lat, p.lng], { radius:8, color:'#2747a8', fillColor:'#2747a8', fillOpacity:.9 }).addTo(simLayer).bindPopup('Simulated');
+  L.circle([p.lat, p.lng], { radius:acc, color:'#2563c9', weight:1, fillOpacity:.1 }).addTo(simLayer);
+  L.circleMarker([p.lat, p.lng], { radius:8, color:'#2563c9', fillColor:'#2563c9', fillOpacity:.9 }).addTo(simLayer).bindPopup('Simulated');
   const t = simTime();
   $('#simPreview').innerHTML = `Sending <b>${distFt(p, m).toFixed(0)} ft</b> from "${esc(m.name)}" (limit ${m.radius_ft} ft), ±${acc} m, at ${t ? new Date(t).toLocaleString() : 'now'}${t ? '' : (m.window_state === 'open' ? ' (window open)' : ` (window ${m.window_state.replace('_',' ')}, expect a rejection)`)}.`;
 }

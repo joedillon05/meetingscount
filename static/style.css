@@ -1,5 +1,5 @@
 /* The developer Ops page. Loaded after app/tokens.css, so it shares the
-   product's paper, ink and type without the app's component classes. */
+   product's colours and type without the app's component classes. */
 * { box-sizing:border-box; }
 html, body { margin:0; }
 body { font:400 15px/1.5 var(--font); background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased; }

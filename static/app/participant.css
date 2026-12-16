@@ -28,9 +28,9 @@ main#view {
   position: relative; transition: color var(--t-fast) var(--ease);
 }
 .tab .ic { width: 22px; height: 22px; }
-.tab.on { color: var(--ink); }
-.tab.on::before { content: ""; position: absolute; top: -1px; left: 50%; width: 28px; height: 2px; margin-left: -14px;
-  background: var(--ink); border-radius: 0 0 2px 2px; }
+.tab.on { color: var(--brand); }
+.tab.on::before { content: ""; position: absolute; top: -1px; left: 50%; width: 32px; height: 3px; margin-left: -16px;
+  background: var(--brand); border-radius: 0 0 3px 3px; }
 .offline {
   display: flex; gap: 8px; align-items: center; justify-content: center; font-size: 14px; font-weight: 500;
   background: var(--warn-bg); color: var(--warn); padding: 8px 16px;
@@ -40,7 +40,7 @@ main#view {
 
 /* ---------- type ---------- */
 .hello { padding: 8px 0 0; }
-.hello h1, h1.page { font-size: 28px; line-height: 1.15; letter-spacing: -.015em; font-weight: 600; }
+.hello h1, h1.page { font-size: 30px; line-height: 1.15; letter-spacing: -.01em; font-weight: 600; }
 h1.page { padding: 8px 0 0; }
 .hello p { margin-top: 4px; font-family: var(--mono); font-size: 13px; }
 
@@ -72,16 +72,23 @@ h1.page { padding: 8px 0 0; }
 .progress .row { margin-bottom: 16px; }
 .progress .row .muted { font-size: 13px; }
 .req-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
-.big { font-size: 64px; font-weight: 500; letter-spacing: -.04em; line-height: .9; font-variant-numeric: tabular-nums; }
+.big { font-size: 64px; font-weight: 600; letter-spacing: -.02em; color: var(--brand); line-height: .9; font-variant-numeric: tabular-nums; }
 .of { font-size: 22px; font-weight: 400; color: var(--muted); letter-spacing: -.01em; margin-left: 4px; }
 .req-top .muted.small { margin-top: 8px; }
-/* One slot per meeting the order asks for. A met one is stamped. */
-.dots { display: flex; gap: 8px; margin-top: 20px; }
-.dots i { flex: 1; max-width: 72px; height: 40px; border-radius: 8px; border: 1.5px dashed var(--line-2); position: relative; }
-.dots i.done { background: var(--ok-strong); border: 1.5px solid var(--ok-strong); }
-.dots i.done::after { content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 15px; margin: -10px 0 0 -4px;
-  border: solid var(--surface); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
-.dots i.pend { border: 1.5px solid var(--warn-strong); background: repeating-linear-gradient(135deg, var(--warn-bg) 0 5px, transparent 5px 10px); }
+/* The moment: a hand-kept tally, one stroke per meeting the order asks
+   for. A counted meeting is a solid evergreen stroke, one in review is
+   hatched amber, one still to go is an empty groove. The fifth stroke
+   crosses the four before it, the way a tally always has. */
+.dots { display: flex; align-items: center; gap: 14px; height: 60px; margin-top: 20px; padding-left: 4px; }
+.dots i { flex: none; width: 10px; height: 52px; border-radius: 5px; background: var(--surface-2);
+  box-shadow: inset 0 0 0 1.5px var(--line-2); transform: rotate(2deg); }
+.dots i:nth-child(odd) { transform: rotate(-2.5deg); }
+.dots i.done { background: var(--ok-strong); box-shadow: none; }
+.dots i.pend { box-shadow: inset 0 0 0 1.5px var(--warn-strong);
+  background: repeating-linear-gradient(135deg, var(--warn-strong) 0 3px, var(--warn-bg) 3px 7px); }
+.dots i:nth-child(5n) { width: 100px; height: 10px; margin-left: -100px; transform: rotate(-24deg); position: relative; z-index: 1; }
+.dots i:nth-child(5n).done { box-shadow: 0 0 0 3px var(--surface); }
+.dots i:nth-child(5n + 1) { margin-left: 24px; }
 .req-line { margin-top: 16px; font-weight: 500; color: var(--ink-2); display: flex; gap: 8px; align-items: center; }
 .req-line .ic { width: 18px; height: 18px; }
 .req-line.short { color: var(--ink); }

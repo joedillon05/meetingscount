@@ -23,7 +23,7 @@
 /* Where you are in sign-up: one segment per step, like slots on a slip. */
 .join .steps { display: flex; gap: 4px; margin-bottom: 8px; }
 .join .steps i { flex: 1; height: 4px; border-radius: 2px; background: var(--line-2); }
-.join .steps i.on { background: var(--ink); }
+.join .steps i.on { background: var(--brand); }
 .code-input { font: 500 28px/1 var(--mono); letter-spacing: .32em; text-align: center; padding: 16px 8px; }
 b.code { font: 500 19px var(--mono); letter-spacing: .1em; }
 .price { display: grid; gap: 4px; padding: 16px 20px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); margin-top: 4px; }

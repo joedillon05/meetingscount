@@ -23,8 +23,8 @@ kbd { font: 500 11px var(--mono); padding: 1px 6px; border-radius: 4px; backgrou
   transition: color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease); }
 .nav a .ic { width: 16px; height: 16px; color: var(--muted); }
 .nav a:hover { color: var(--ink); }
-.nav a.on { color: var(--ink); border-bottom-color: var(--ink); }
-.nav a.on .ic { color: var(--ink); }
+.nav a.on { color: var(--ink); border-bottom-color: var(--brand); }
+.nav a.on .ic { color: var(--brand); }
 .count { background: var(--warn-bg); color: var(--warn); font: 500 12px/18px var(--mono); border-radius: var(--r-xs); padding: 0 6px; min-width: 20px; text-align: center; }
 .navlink { color: var(--muted); font-size: 13px; text-decoration: none; }
 .navlink:hover { color: var(--ink); }
@@ -164,7 +164,7 @@ details summary { cursor: pointer; font-weight: 500; font-size: 14px; color: var
 .tabbar a { padding: 8px 16px; color: var(--ink-2); text-decoration: none; font-weight: 500; font-size: 14px;
   border-bottom: 2px solid transparent; margin-bottom: -1px; display: inline-flex; gap: 8px; align-items: center; }
 .tabbar a:hover { color: var(--ink); }
-.tabbar a.on { color: var(--ink); border-bottom-color: var(--ink); }
+.tabbar a.on { color: var(--ink); border-bottom-color: var(--brand); }
 .tabbar .n { color: var(--muted); font: 400 12px var(--mono); min-width: 0; }
 .tabbar a.on .n { color: var(--ink-2); }
 .tabbar .n:empty { display: none; }
@@ -191,7 +191,7 @@ details summary { cursor: pointer; font-weight: 500; font-size: 14px; color: var
 .qi { display: flex; gap: 12px; padding: 12px 16px 12px 13px; border-bottom: 1px solid var(--line); cursor: pointer; border-left: 3px solid transparent;
   transition: background-color var(--t-fast) var(--ease); }
 .qi:hover { background: var(--surface-2); }
-.qi.on { background: var(--surface-2); border-left-color: var(--ink); }
+.qi.on { background: var(--brand-tint); border-left-color: var(--brand); }
 .qi-pick { margin-top: 3px !important; }
 .qi-body { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .qi-top { display: flex; justify-content: space-between; gap: 8px; }

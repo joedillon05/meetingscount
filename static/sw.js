@@ -6,7 +6,7 @@
 // when they don't. API responses are never cached. They hold personal data,
 // and a check-in against a stale meeting list would be worse than none.
 
-const CACHE = 'mc-shell-v3';
+const CACHE = 'mc-shell-v4';
 const SHELL = [
   '/',
   '/static/app/tokens.css',
@@ -15,9 +15,8 @@ const SHELL = [
   '/static/app/participant.js',
   '/static/app/lib.js',
   '/static/icons/favicon.svg',
-  '/static/vendor/fonts/public-sans-latin-wght.woff2',
-  '/static/vendor/fonts/ibm-plex-mono-latin-400-normal.woff2',
-  '/static/vendor/fonts/ibm-plex-mono-latin-500-normal.woff2',
+  '/static/vendor/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2',
+  '/static/vendor/fonts/atkinson-hyperlegible-mono-latin-wght-normal.woff2',
   '/static/icons/icon-192.png',
   '/manifest.webmanifest',
 ];
