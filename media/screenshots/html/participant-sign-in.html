@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ActionsCount+ participant-sign-in</title><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/participant.css"></head><body class="bare"><div id="app"><main class="signin">
+    <div class="signin-head"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"></rect>
+    <path d="M9 9v14M13.5 9v14M18 9v14M22.5 9v14" stroke="var(--brand-ink)" stroke-width="2.6" stroke-linecap="round"></path>
+    <path d="M6.5 16.5l5.5 5.5L26 8" fill="none" stroke="var(--brand)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"></path>
+    <path d="M6.5 16.5l5.5 5.5L26 8" fill="none" stroke="var(--brand-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><b>ActionsCount+</b></div>
+    <h1>Sign in</h1>
+    <p class="lead">Enter the mobile number on your account. We will check a one-time code, not a password.</p>
+    <form id="phoneForm" novalidate="">
+      <label for="phone">Phone number</label>
+      <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(734) 555-0101" value="" required="">
+      <p class="err" id="signinErr" role="alert" hidden=""></p>
+      <button class="btn block big" type="submit">Continue</button>
+    </form>
+    <p class="fine center">Trouble signing in? Your officer can read you a code.</p>
+    <div class="create">
+      <p>No profile yet?</p>
+      <a class="btn block big secondary" href="/join"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg> Create your profile</a>
+      <p class="fine">For people whose court or program requires ActionsCount+, and for anyone keeping track of their own meetings.</p>
+    </div>
+  </main></div></body></html>

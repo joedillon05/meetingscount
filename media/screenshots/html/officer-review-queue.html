@@ -1,0 +1,553 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ActionsCount+ officer-review-queue</title><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/officer.css"></head><body class=""><div id="app">
+    <header class="top">
+      <a class="brand" href="#caseload"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"></rect>
+    <path d="M9 9v14M13.5 9v14M18 9v14M22.5 9v14" stroke="var(--brand-ink)" stroke-width="2.6" stroke-linecap="round"></path>
+    <path d="M6.5 16.5l5.5 5.5L26 8" fill="none" stroke="var(--brand)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"></path>
+    <path d="M6.5 16.5l5.5 5.5L26 8" fill="none" stroke="var(--brand-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>ActionsCount+</span></a>
+      <span class="org">Washtenaw County</span>
+      <nav class="nav" aria-label="Sections">
+        
+        <a data-nav="caseload" href="#caseload"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.3"></circle><path d="M3 19.5c.9-3.3 3.2-5 6-5s5.1 1.7 6 5"></path><path d="M15.5 5.6a3.2 3.2 0 0 1 0 6M17.5 14.8c1.8.6 3 2.2 3.5 4.7"></path></svg><span>Caseload</span></a>
+        <a data-nav="queue" href="#queue" class="on"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 13.5l2.6-7.3A2 2 0 0 1 8 5h8a2 2 0 0 1 1.9 1.2l2.6 7.3V18a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18z"></path><path d="M3.5 13.5H8l1.5 2.5h5l1.5-2.5h4.5"></path></svg><span>Review queue</span><span class="count" id="qcount">32</span></a>
+        <a data-nav="meetings" href="#meetings"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg><span>Meetings</span></a>
+        
+        
+      </nav>
+      <span class="spacer"></span>
+      <a class="navlink" href="/ops">Ops</a><a class="navlink" href="/">Phone app</a>
+        <button class="chip demo" data-act="switch" type="button">Demo · Officer Ramirez</button>
+    </header>
+    <main id="view" tabindex="-1"><div class="page-head">
+      <div><h1>Review queue</h1>
+        <p class="muted">Check-ins the engine could not settle. Nothing counts or fails until you decide.</p></div>
+      <button class="btn secondary small-btn" data-q="keys" type="button"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"></rect><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M7.5 14h9"></path></svg> Shortcuts</button>
+    </div>
+    <div class="qbar">
+      <div class="tabbar" role="tablist">
+        <a role="tab" href="#queue/open" class="on" aria-selected="true">
+          To decide<span class="n" data-count="open">32</span></a>
+        <a role="tab" href="#queue/waiting" class="" aria-selected="false">
+          Waiting on participant<span class="n" data-count="waiting">0</span></a>
+        <a role="tab" href="#queue/decided" class="" aria-selected="false">
+          Decided, last 14 days<span class="n" data-count="decided">3</span></a></div>
+      <div class="qtools">
+        <div class="seg" role="group" aria-label="Whose participants">
+          <button data-scope="all" class="on" type="button">Everyone</button>
+          <button data-scope="mine" class="" type="button">My caseload</button>
+        </div>
+        <div class="filters" role="group" aria-label="Filters"><button class="fchip " data-filter="distance" type="button" aria-pressed="false">Too far</button><button class="fchip " data-filter="time" type="button" aria-pressed="false">Timing</button><button class="fchip " data-filter="gps" type="button" aria-pressed="false">Weak GPS</button><button class="fchip " data-filter="note" type="button" aria-pressed="false">Has a note</button><button class="fchip " data-filter="week" type="button" aria-pressed="false">This week</button></div>
+        <input type="search" id="qsearch" placeholder="Search by name" value="" aria-label="Search by name">
+      </div>
+    </div>
+    <div class="qgrid">
+      <section class="qlist card flush" id="qlist" aria-label="Items">
+    <div class="qlist-head">
+      <label class="pickall"><input type="checkbox" data-pickall=""> Select all</label>
+      <span class="muted small">32 items</span>
+    </div>
+    <ul role="listbox" aria-label="Check-ins to review"><li role="option" aria-selected="true" class="qi flagged on" data-id="233">
+    <input type="checkbox" class="qi-pick" data-pick="233" aria-label="Select Devon Hargrove">
+    <div class="qi-body">
+      <div class="qi-top"><b>Devon Hargrove</b>
+        <span class="qi-age old" title="Wed, Oct 21, 7:38 AM">56 days</span></div>
+      <p class="qi-sub">Sobriety Court Group - Courthouse · Wed, Oct 21, 7:38 AM</p>
+      <div class="qi-tags">
+        <span class="sig warn">468 ft, limit 500 ft</span>
+        
+        
+        
+      </div>
+      
+    </div>
+  </li><li role="option" aria-selected="false" class="qi  flagged" data-id="234">
+    <input type="checkbox" class="qi-pick" data-pick="234" aria-label="Select Devon Hargrove">
+    <div class="qi-body">
+      <div class="qi-top"><b>Devon Hargrove</b>
+        <span class="qi-age old" title="Wed, Oct 21, 9:34 AM">56 days</span></div>
+      <p class="qi-sub">NA Step Study - Ypsilanti · Wed, Oct 21, 9:34 AM</p>
+      <div class="qi-tags">
+        <span class="sig warn">393 ft, limit 500 ft</span>
+        
+        
+        
+      </div>
+      
+    </div>
+  </li><li role="option" aria-selected="false" class="qi  flagged" data-id="235">
+    <input type="checkbox" class="qi-pick" data-pick="235" aria-label="Select Devon Hargrove">
+    <div class="qi-body">
+      <div class="qi-top"><b>Devon Hargrove</b>
+        <span class="qi-age old" title="Wed, Oct 21, 11:22 AM">56 days</span></div>
+      <p class="qi-sub">AA Open Meeting - St. Andrew's · Wed, Oct 21, 11:22 AM</p>
+      <div class="qi-tags">
+        <span class="sig warn">472 ft, limit 500 ft</span>
+        
+        
+        
+      </div>
+      
+    </div>
+  </li><li role="option" aria-selected="false" class="qi  flagged" data-id="238">
+    <input type="checkbox" class="qi-pick" data-pick="238" aria-label="Select Devon Hargrove">
+    <div class="qi-body">
+      <div class="qi-top"><b>Devon Hargrove</b>
+        <span class="qi-age old" title="Wed, Oct 28, 9:32 AM">49 days</span></div>
+      <p class="qi-sub">NA Step Study - Ypsilanti · Wed, Oct 28, 9:32 AM</p>
+      <div class="qi-tags">
+        <span class="sig warn">427 ft, limit 500 ft</span>
+        
+        
+        
+      </div>
+      
+    </div>
+  </li><li role="option" aria-selected="false" class="qi  flagged" data-id="239">
+    <input type="checkbox" class="qi-pick" data-pick="239" aria-label="Select Devon Hargrove">
+    <div class="qi-body">
+      <div class="qi-top"><b>Devon Hargrove</b>
+        <span class="qi-age old" title="Wed, Oct 28, 11:37 AM">49 days</span></div>
+      <p class="qi-sub">AA Open Meeting - St. Andrew's · Wed, Oct 28, 11:37 AM</p>
+      <div class="qi-tags">
+        <span class="sig warn">423 ft, limit 500 ft</span>
+        
+        
+        
+      </div>
+      
+    </div>
+  </li><li role="option" aria-selected="false" class="qi  flagged" data-id="121">
+    <input type="checkbox" class="qi-pick" data-pick="121" aria-label="Select Aisha Bello">
+    <div class="qi-body">
+      <div class="qi-top"><b>Aisha Bello</b>
+        <span class="qi-age old" title="Wed, Nov 4, 6:02 AM">42 days</span></div>
+      <p class="qi-sub">Sobriety Court Group - Courthouse · Wed, Nov 4, 6:02 AM</p>
+      <div class="qi-tags">
+        <span class="sig warn">GPS ±144 m</span>
+        
+        
+        
+      </div>
+      
+    </div>
+  </li><li role="option" aria-selected="false" class="qi  flagged" data-id="241">
+    <input type="checkbox" class="qi-pick" data-pick="241" aria-label="Select Devon Hargrove">
+    <div class="qi-body">
+      <div class="qi-top"><b>Devon Hargrove</b>
+        <span class="qi-age old" title="Wed, Nov 4, 6:42 AM">42 days</span></div>
+      <p class="qi-sub">Sobriety Court Group - Courthouse · Wed, Nov 4, 6:42 AM</p>
+      <div class="qi-tags">
+        <span class="sig warn">444 ft, limit 500 ft</span>
+        
+        
+        
+      </div>
+      
+    </div>
+  </li><li role="option" aria-selected="false" class="qi  flagged" data-id="242">
+    <input type="checkbox" class="qi-pick" data-pick="242" aria-label="Select Devon Hargrove">
+    <div class="qi-body">
+      <div class="qi-top"><b>Devon Hargrove</b>
+        <span class="qi-age old" title="Wed, Nov 4, 8:34 AM">42 days</span></div>
+      <p class="qi-sub">NA Step Study - Ypsilanti · Wed, Nov 4, 8:34 AM</p>
+      <div class="qi-tags">
+        <span class="sig warn">456 ft, limit 500 ft</span>
+        
+        
+        
+      </div>
+      
+    </div>
+  </li><li role="option" aria-selected="false" class="qi  flagged" data-id="243">
+    <input type="checkbox" class="qi-pick" data-pick="243" aria-label="Select Devon Hargrove">
+    <div class="qi-body">
+      <div class="qi-top"><b>Devon Hargrove</b>
+        <span class="qi-age old" title="Wed, Nov 4, 10:33 AM">42 days</span></div>
+      <p class="qi-sub">AA Open Meeting - St. Andrew's · Wed, Nov 4, 10:33 AM</p>
+      <div class="qi-tags">
+        <span class="sig warn">450 ft, limit 500 ft</span>
+        
+        
+        
+      </div>
+      
+    </div>
+  </li><li role="option" aria-selected="false" class="qi  flagged" data-id="124">
+    <input type="checkbox" class="qi-pick" data-pick="124" aria-label="Select Aisha Bello">
+    <div class="qi-body">
+      <div class="qi-top"><b>Aisha Bello</b>
+        <span class="qi-age old" title="Wed, Nov 11, 4:02 AM">35 days</span></div>
+      <p class="qi-sub">SMART Recovery - Downtown Detroit · Wed, Nov 11, 4:02 AM</p>
+      <div class="qi-tags">
+        <span class="sig warn">GPS ±143 m</span>
+        
+        
+        
+      </div>
+      
+    </div>
+  </li><li role="option" aria-selected="false" class="qi  flagged" data-id="246">
+    <input type="checkbox" class="qi-pick" data-pick="246" aria-label="Select Devon Hargrove">
+    <div class="qi-body">
+      <div class="qi-top"><b>Devon Hargrove</b>
+        <span class="qi-age old" title="Wed, Nov 11, 8:43 AM">35 days</span></div>
+      <p class="qi-sub">NA Step Study - Ypsilanti · Wed, Nov 11, 8:43 AM</p>
+      <div class="qi-tags">
+        <span class="sig warn">430 ft, limit 500 ft</span>
+        
+        
+        
+      </div>
+      
+    </div>
+  </li><li role="option" aria-selected="false" class="qi  flagged" data-id="127">
+    <input type="checkbox" class="qi-pick" data-pick="127" aria-label="Select Aisha Bello">
+    <div class="qi-body">
+      <div class="qi-top"><b>Aisha Bello</b>
+        <span class="qi-age old" title="Wed, Nov 11, 10:02 AM">35 days</span></div>
+      <p class="qi-sub">AA Open Meeting - St. Andrew's · Wed, Nov 11, 10:02 AM</p>
+      <div class="qi-tags">
+        <span class="sig warn">GPS ±197 m</span>
+        
+        
+        
+      </div>
+      
+    </div>
+  </li><li role="option" aria-selected="false" class="qi  flagged" data-id="247">
+    <input type="checkbox" class="qi-pick" data-pick="247" aria-label="Select Devon Hargrove">
+    <div class="qi-body">
+      <div class="qi-top"><b>Devon Hargrove</b>
+        <span class="qi-age old" title="Wed, Nov 11, 10:29 AM">35 days</span></div>
+      <p class="qi-sub">AA Open Meeting - St. Andrew's · Wed, Nov 11, 10:29 AM</p>
+      <div class="qi-tags">
+        <span class="sig warn">397 ft, limit 500 ft</span>
+        
+        
+        
+      </div>
+      
+    </div>
+  </li><li role="option" aria-selected="false" class="qi  flagged" data-id="249">
+    <input type="checkbox" class="qi-pick" data-pick="249" aria-label="Select Devon Hargrove">
+    <div class="qi-body">
+      <div class="qi-top"><b>Devon Hargrove</b>
+        <span class="qi-age old" title="Wed, Nov 18, 6:37 AM">28 days</span></div>
+      <p class="qi-sub">Sobriety Court Group - Courthouse · Wed, Nov 18, 6:37 AM</p>
+      <div class="qi-tags">
+        <span class="sig warn">403 ft, limit 500 ft</span>
+        
+        
+        
+      </div>
+      
+    </div>
+  </li><li role="option" aria-selected="false" class="qi  flagged" data-id="130">
+    <input type="checkbox" class="qi-pick" data-pick="130" aria-label="Select Aisha Bello">
+    <div class="qi-body">
+      <div class="qi-top"><b>Aisha Bello</b>
+        <span class="qi-age old" title="Wed, Nov 18, 8:02 AM">28 days</span></div>
+      <p class="qi-sub">NA Step Study - Ypsilanti · Wed, Nov 18, 8:02 AM</p>
+      <div class="qi-tags">
+        <span class="sig warn">GPS ±149 m</span>
+        
+        
+        
+      </div>
+      
+    </div>
+  </li><li role="option" aria-selected="false" class="qi  flagged" data-id="251">
+    <input type="checkbox" class="qi-pick" data-pick="251" aria-label="Select Devon Hargrove">
+    <div class="qi-body">
+      <div class="qi-top"><b>Devon Hargrove</b>
+        <span class="qi-age old" title="Wed, Nov 18, 10:27 AM">28 days</span></div>
+      <p class="qi-sub">AA Open Meeting - St. Andrew's · Wed, Nov 18, 10:27 AM</p>
+      <div class="qi-tags">
+        <span class="sig warn">405 ft, limit 500 ft</span>
+        
+        
+        
+      </div>
+      
+    </div>
+  </li><li role="option" aria-selected="false" class="qi  flagged" data-id="133">
+    <input type="checkbox" class="qi-pick" data-pick="133" aria-label="Select Aisha Bello">
+    <div class="qi-body">
+      <div class="qi-top"><b>Aisha Bello</b>
+        <span class="qi-age old" title="Wed, Nov 25, 6:02 AM">21 days</span></div>
+      <p class="qi-sub">Sobriety Court Group - Courthouse · Wed, Nov 25, 6:02 AM</p>
+      <div class="qi-tags">
+        <span class="sig warn">GPS ±185 m</span>
+        
+        
+        
+      </div>
+      
+    </div>
+  </li><li role="option" aria-selected="false" class="qi  flagged" data-id="253">
+    <input type="checkbox" class="qi-pick" data-pick="253" aria-label="Select Devon Hargrove">
+    <div class="qi-body">
+      <div class="qi-top"><b>Devon Hargrove</b>
+        <span class="qi-age old" title="Wed, Nov 25, 6:28 AM">21 days</span></div>
+      <p class="qi-sub">Sobriety Court Group - Courthouse · Wed, Nov 25, 6:28 AM</p>
+      <div class="qi-tags">
+        <span class="sig warn">407 ft, limit 500 ft</span>
+        
+        
+        
+      </div>
+      
+    </div>
+  </li><li role="option" aria-selected="false" class="qi  flagged" data-id="254">
+    <input type="checkbox" class="qi-pick" data-pick="254" aria-label="Select Devon Hargrove">
+    <div class="qi-body">
+      <div class="qi-top"><b>Devon Hargrove</b>
+        <span class="qi-age old" title="Wed, Nov 25, 8:33 AM">21 days</span></div>
+      <p class="qi-sub">NA Step Study - Ypsilanti · Wed, Nov 25, 8:33 AM</p>
+      <div class="qi-tags">
+        <span class="sig warn">414 ft, limit 500 ft</span>
+        
+        
+        
+      </div>
+      
+    </div>
+  </li><li role="option" aria-selected="false" class="qi  flagged" data-id="136">
+    <input type="checkbox" class="qi-pick" data-pick="136" aria-label="Select Aisha Bello">
+    <div class="qi-body">
+      <div class="qi-top"><b>Aisha Bello</b>
+        <span class="qi-age old" title="Wed, Dec 2, 4:02 AM">14 days</span></div>
+      <p class="qi-sub">SMART Recovery - Downtown Detroit · Wed, Dec 2, 4:02 AM</p>
+      <div class="qi-tags">
+        <span class="sig warn">GPS ±203 m</span>
+        
+        
+        
+      </div>
+      
+    </div>
+  </li><li role="option" aria-selected="false" class="qi  flagged" data-id="139">
+    <input type="checkbox" class="qi-pick" data-pick="139" aria-label="Select Aisha Bello">
+    <div class="qi-body">
+      <div class="qi-top"><b>Aisha Bello</b>
+        <span class="qi-age old" title="Wed, Dec 2, 10:02 AM">14 days</span></div>
+      <p class="qi-sub">AA Open Meeting - St. Andrew's · Wed, Dec 2, 10:02 AM</p>
+      <div class="qi-tags">
+        <span class="sig warn">GPS ±215 m</span>
+        
+        
+        
+      </div>
+      
+    </div>
+  </li><li role="option" aria-selected="false" class="qi  flagged" data-id="259">
+    <input type="checkbox" class="qi-pick" data-pick="259" aria-label="Select Devon Hargrove">
+    <div class="qi-body">
+      <div class="qi-top"><b>Devon Hargrove</b>
+        <span class="qi-age old" title="Wed, Dec 2, 10:36 AM">14 days</span></div>
+      <p class="qi-sub">AA Open Meeting - St. Andrew's · Wed, Dec 2, 10:36 AM</p>
+      <div class="qi-tags">
+        <span class="sig warn">404 ft, limit 500 ft</span>
+        
+        
+        
+      </div>
+      
+    </div>
+  </li><li role="option" aria-selected="false" class="qi  flagged" data-id="261">
+    <input type="checkbox" class="qi-pick" data-pick="261" aria-label="Select Devon Hargrove">
+    <div class="qi-body">
+      <div class="qi-top"><b>Devon Hargrove</b>
+        <span class="qi-age old" title="Wed, Dec 9, 6:43 AM">7 days</span></div>
+      <p class="qi-sub">Sobriety Court Group - Courthouse · Wed, Dec 9, 6:43 AM</p>
+      <div class="qi-tags">
+        <span class="sig warn">422 ft, limit 500 ft</span>
+        
+        
+        
+      </div>
+      
+    </div>
+  </li><li role="option" aria-selected="false" class="qi  flagged" data-id="142">
+    <input type="checkbox" class="qi-pick" data-pick="142" aria-label="Select Aisha Bello">
+    <div class="qi-body">
+      <div class="qi-top"><b>Aisha Bello</b>
+        <span class="qi-age old" title="Wed, Dec 9, 8:02 AM">7 days</span></div>
+      <p class="qi-sub">NA Step Study - Ypsilanti · Wed, Dec 9, 8:02 AM</p>
+      <div class="qi-tags">
+        <span class="sig warn">GPS ±186 m</span>
+        
+        
+        
+      </div>
+      
+    </div>
+  </li><li role="option" aria-selected="false" class="qi  flagged" data-id="262">
+    <input type="checkbox" class="qi-pick" data-pick="262" aria-label="Select Devon Hargrove">
+    <div class="qi-body">
+      <div class="qi-top"><b>Devon Hargrove</b>
+        <span class="qi-age old" title="Wed, Dec 9, 8:36 AM">7 days</span></div>
+      <p class="qi-sub">NA Step Study - Ypsilanti · Wed, Dec 9, 8:36 AM</p>
+      <div class="qi-tags">
+        <span class="sig warn">448 ft, limit 500 ft</span>
+        
+        
+        
+      </div>
+      
+    </div>
+  </li><li role="option" aria-selected="false" class="qi  flagged" data-id="263">
+    <input type="checkbox" class="qi-pick" data-pick="263" aria-label="Select Devon Hargrove">
+    <div class="qi-body">
+      <div class="qi-top"><b>Devon Hargrove</b>
+        <span class="qi-age old" title="Wed, Dec 9, 10:41 AM">7 days</span></div>
+      <p class="qi-sub">AA Open Meeting - St. Andrew's · Wed, Dec 9, 10:41 AM</p>
+      <div class="qi-tags">
+        <span class="sig warn">431 ft, limit 500 ft</span>
+        
+        
+        
+      </div>
+      
+    </div>
+  </li><li role="option" aria-selected="false" class="qi  flagged" data-id="145">
+    <input type="checkbox" class="qi-pick" data-pick="145" aria-label="Select Aisha Bello">
+    <div class="qi-body">
+      <div class="qi-top"><b>Aisha Bello</b>
+        <span class="qi-age " title="Wed, Dec 16, 6:02 AM">6 h</span></div>
+      <p class="qi-sub">Sobriety Court Group - Courthouse · Wed, Dec 16, 6:02 AM</p>
+      <div class="qi-tags">
+        <span class="sig warn">GPS ±216 m</span>
+        
+        <span class="sig ok"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"></path></svg> Rosa said yes</span>
+        <span class="sig week">This week</span>
+      </div>
+      
+    </div>
+  </li><li role="option" aria-selected="false" class="qi  flagged" data-id="266">
+    <input type="checkbox" class="qi-pick" data-pick="266" aria-label="Select Devon Hargrove">
+    <div class="qi-body">
+      <div class="qi-top"><b>Devon Hargrove</b>
+        <span class="qi-age " title="Wed, Dec 16, 8:37 AM">3 h</span></div>
+      <p class="qi-sub">NA Step Study - Ypsilanti · Wed, Dec 16, 8:37 AM</p>
+      <div class="qi-tags">
+        <span class="sig warn">466 ft, limit 500 ft</span>
+        
+        <span class="sig ok"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"></path></svg> Pete said yes</span>
+        <span class="sig week">This week</span>
+      </div>
+      
+    </div>
+  </li><li role="option" aria-selected="false" class="qi  flagged" data-id="267">
+    <input type="checkbox" class="qi-pick" data-pick="267" aria-label="Select Devon Hargrove">
+    <div class="qi-body">
+      <div class="qi-top"><b>Devon Hargrove</b>
+        <span class="qi-age " title="Wed, Dec 16, 10:29 AM">1 h</span></div>
+      <p class="qi-sub">AA Open Meeting - St. Andrew's · Wed, Dec 16, 10:29 AM</p>
+      <div class="qi-tags">
+        <span class="sig warn">431 ft, limit 500 ft</span>
+        
+        
+        <span class="sig week">This week</span>
+      </div>
+      
+    </div>
+  </li><li role="option" aria-selected="false" class="qi  flagged" data-id="148">
+    <input type="checkbox" class="qi-pick" data-pick="148" aria-label="Select Aisha Bello">
+    <div class="qi-body">
+      <div class="qi-top"><b>Aisha Bello</b>
+        <span class="qi-age " title="Wed, Dec 16, 11:06 AM">38 min</span></div>
+      <p class="qi-sub">AA Open Meeting - St. Andrew's · Wed, Dec 16, 11:06 AM</p>
+      <div class="qi-tags">
+        <span class="sig warn">GPS ±182 m</span>
+        
+        
+        <span class="sig week">This week</span>
+      </div>
+      
+    </div>
+  </li><li role="option" aria-selected="false" class="qi  rejected" data-id="185">
+    <input type="checkbox" class="qi-pick" data-pick="185" aria-label="Select Chris Lindqvist">
+    <div class="qi-body">
+      <div class="qi-top"><b>Chris Lindqvist</b>
+        <span class="qi-age " title="Wed, Dec 16, 11:08 AM">36 min</span></div>
+      <p class="qi-sub">AA Open Meeting - St. Andrew's · Wed, Dec 16, 11:08 AM</p>
+      <div class="qi-tags">
+        <span class="sig bad">2,245 ft away</span>
+        <span class="sig info"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v12l-4 4H5z"></path><path d="M15 20v-4h4"></path><path d="M8.5 9h7M8.5 12.5h5"></path></svg> Note</span>
+        
+        <span class="sig week">This week</span>
+      </div>
+      
+    </div>
+  </li><li role="option" aria-selected="false" class="qi  flagged" data-id="268">
+    <input type="checkbox" class="qi-pick" data-pick="268" aria-label="Select Devon Hargrove">
+    <div class="qi-body">
+      <div class="qi-top"><b>Devon Hargrove</b>
+        <span class="qi-age " title="Wed, Dec 16, 11:37 AM">6 min</span></div>
+      <p class="qi-sub">AA Open Meeting - St. Andrew's · Wed, Dec 16, 11:37 AM</p>
+      <div class="qi-tags">
+        <span class="sig warn">455 ft, limit 500 ft</span>
+        
+        
+        <span class="sig week">This week</span>
+      </div>
+      
+    </div>
+  </li></ul></section>
+      <section class="qdetail card" id="qdetail" aria-live="polite">
+    <header class="qd-head">
+      <div>
+        <h2><a href="#participant/7">Devon Hargrove</a></h2>
+        <p class="muted small">Case 26-6266-FH · Officer Chen · Sobriety Court Group - Courthouse · Wed, Oct 21, 7:38 AM</p>
+      </div>
+      <span class="badge tone-warn">
+        <svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v5"></path><path d="M12 16.5v.5"></path><circle cx="12" cy="12" r="9"></circle></svg>
+        Engine: flagged</span>
+    </header>
+
+    <p class="impact tone-warn"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg><span>Devon's public meetings for the week of Mon, Oct 19: 2 of 3 if you count it, 1 of 3 if you don't.</span></p>
+
+    <div class="qd-evidence">
+      <figure class="qd-map"><div id="qmap" role="img" aria-label="Map of the meeting and the reported position"></div>
+        <figcaption><span><i class="k meet"></i>Meeting, 500 ft circle</span>
+          <span><i class="k you flagged"></i>Reported position</span>
+          </figcaption></figure>
+      <dl class="facts"><div class="fact warn"><dt>Distance</dt><dd><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v5"></path><path d="M12 16.5v.5"></path><circle cx="12" cy="12" r="9"></circle></svg><span>468 ft<small>limit 500 ft</small></span></dd></div><div class="fact warn"><dt>Timing</dt><dd><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v5"></path><path d="M12 16.5v.5"></path><circle cx="12" cy="12" r="9"></circle></svg><span>39 min after the start<small>window ±60 min</small></span></dd></div><div class="fact ok"><dt>GPS accuracy</dt><dd><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"></path></svg><span>±36 m</span></dd></div><div class="fact ok"><dt>Check-out</dt><dd><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"></path></svg><span>8:31 AM</span></dd></div><div class="fact info"><dt>Network</dt><dd><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v12l-4 4H5z"></path><path d="M15 20v-4h4"></path><path d="M8.5 9h7M8.5 12.5h5"></path></svg><span>Not checked</span></dd></div><div class="fact info"><dt>Confidence</dt><dd><span class="conf"><i style="width:66%"></i></span><span>66 of 100</span></dd></div></dl>
+    </div>
+
+    <div class="qd-context"><section class="ctx">
+    <h3><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5l6 2.5 5.5-2.2v14.7L15 21.7l-6-2.5-5.5 2.2V6.7z"></path><path d="M9 4.5v14.7M15 7v14.7"></path></svg> At this venue</h3>
+    <p class="muted small">101 E Huron St, Ann Arbor</p>
+    <dl class="mini">
+      <div><dt>Everyone</dt><dd>71 check-ins from 9 people</dd></div>
+      <div><dt>Not confirmed</dt><dd>11%</dd></div>
+      <div><dt>Weak GPS</dt><dd>4%</dd></div>
+      <div><dt>Typical accuracy</dt><dd>±12 m</dd></div>
+    </dl>
+    <p class="small"><b>Devon here:</b> 9 check-ins, 4 confirmed, 5 flagged,
+      0 rejected.
+       Usually 406 ft from the meeting.</p>
+    
+  </section><section class="ctx">
+    <h3><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.3"></circle><path d="M3 19.5c.9-3.3 3.2-5 6-5s5.1 1.7 6 5"></path><path d="M15.5 5.6a3.2 3.2 0 0 1 0 6M17.5 14.8c1.8.6 3 2.2 3.5 4.7"></path></svg> Devon's record</h3>
+    <p class="muted small">Enrolled Sat, Oct 17. Last 8 weeks:</p>
+    <div class="strip-row"><span class="muted small">public meetings</span>
+    <span class="wk"><i class="pending" title="Week of Mon, Oct 26: 2 of 3"></i><i class="pending" title="Week of Mon, Nov 2: 1 of 3"></i><i class="pending" title="Week of Mon, Nov 9: 2 of 3"></i><i class="pending" title="Week of Mon, Nov 16: 2 of 3"></i><i class="pending" title="Week of Mon, Nov 23: 2 of 3"></i><i class="met" title="Week of Mon, Nov 30: 3 of 3"></i><i class="pending" title="Week of Mon, Dec 7: 1 of 3"></i><i class="pending" title="Week of Mon, Dec 14: 2 of 3"></i></span></div>
+    <p class="small">Last 90 days: 37 check-ins, 16 confirmed, 21 flagged, 0 rejected.
+      
+      1 time without a check-out.</p>
+  </section></div>
+
+    <section class="qd-thread"><h3>What has happened</h3><ol class="tl"><li class="t-neutral"><span class="t-when">Wed, Oct 21, 7:38 AM</span><p><b>Checked in.</b> The engine flagged it at 66 confidence.</p></li><li class="t-neutral"><span class="t-when">Wed, Oct 21, 8:31 AM</span><p><b>Checked out.</b></p></li></ol></section>
+    <section class="decide" aria-label="Decision">
+    
+    
+    
+    <label for="qnote">Note <span class="muted">Devon will see this.</span></label>
+    <textarea id="qnote" rows="2" maxlength="2000" placeholder="What you checked, who you spoke to"></textarea>
+    <div class="quick" aria-label="Suggested notes"><button type="button" class="qchip ok" data-say="Facilitator confirmed attendance.">Facilitator confirmed attendance.</button><button type="button" class="qchip warn" data-say="Can the facilitator confirm you were there?">Can the facilitator confirm you were there?</button></div>
+    <p class="err" role="alert" hidden=""></p>
+    <div class="decide-btns"><button class="btn  dec-approved" data-decide="approved" type="button"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"></path></svg> Count it<kbd>A</kbd></button><button class="btn secondary dec-denied" data-decide="denied" type="button"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg> Don't count it<kbd>D</kbd></button><button class="btn secondary dec-more_info" data-decide="more_info" type="button"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9.3a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.9v.3"></path><path d="M12 17v.2"></path></svg> Ask Devon a question<kbd>Q</kbd></button>
+      </div>
+  </section></section>
+    </div></main></div></body></html>

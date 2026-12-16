@@ -1,0 +1,42 @@
+[
+  {
+    "file": "participant-today",
+    "kind": "phone"
+  },
+  {
+    "file": "participant-result",
+    "kind": "phone"
+  },
+  {
+    "file": "participant-history",
+    "kind": "phone"
+  },
+  {
+    "file": "participant-meetings",
+    "kind": "phone"
+  },
+  {
+    "file": "participant-you",
+    "kind": "phone"
+  },
+  {
+    "file": "participant-sign-in",
+    "kind": "phone"
+  },
+  {
+    "file": "officer-caseload",
+    "kind": "desktop"
+  },
+  {
+    "file": "officer-review-queue",
+    "kind": "desktop"
+  },
+  {
+    "file": "officer-participant",
+    "kind": "desktop"
+  },
+  {
+    "file": "court-page",
+    "kind": "desktop"
+  }
+]

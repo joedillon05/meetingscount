@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ActionsCount+ participant-meetings</title><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/participant.css"></head><body class=""><div id="app">
+    <header class="bar">
+      <span class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"></rect>
+    <path d="M9 9v14M13.5 9v14M18 9v14M22.5 9v14" stroke="var(--brand-ink)" stroke-width="2.6" stroke-linecap="round"></path>
+    <path d="M6.5 16.5l5.5 5.5L26 8" fill="none" stroke="var(--brand)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"></path>
+    <path d="M6.5 16.5l5.5 5.5L26 8" fill="none" stroke="var(--brand-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>ActionsCount+</span></span>
+      <button class="chip demo" data-act="switch" type="button">Demo · Aisha</button>
+    </header>
+    <div class="offline" id="offline" hidden=""><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"></path><path d="M8.5 16.2a5 5 0 0 1 7 0M5.2 12.8a9.7 9.7 0 0 1 4-2.2M12 8.2c2.8 0 5.3 1 7.2 2.8M12 20h.01"></path></svg> You are offline. Check-in needs a connection.</div>
+    <main id="view" tabindex="-1"><div class="stack">
+    <h1 class="page">Meetings</h1>
+    
+    
+
+    <section aria-labelledby="h-open">
+      <h2 class="sec" id="h-open">Open for check-in</h2>
+      
+        <div class="card quiet"><svg class="ic muted" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+          <p>Nothing else is open right now.
+           Next up: <b>Sobriety Court Group - Courthouse</b>, today at 2:24 PM.</p>
+        </div>
+    </section>
+
+    <section aria-labelledby="h-later">
+      <h2 class="sec" id="h-later">Coming up</h2>
+      
+        <h3 class="day">Today <span class="muted">· 1 meeting</span></h3>
+        <article class="card meeting upcoming">
+    <div class="m-head">
+      <div class="m-time"><b>2:24 PM</b><span class="muted">1 h 30 min</span></div>
+      <div class="m-main">
+        <h4>Sobriety Court Group - Courthouse</h4>
+        <p class="muted small">Public meeting</p>
+        <a class="addr small" href="https://www.google.com/maps/search/?api=1&amp;query=101%20E%20Huron%20St%2C%20Ann%20Arbor" target="_blank" rel="noopener"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l9.2 9.2-9.2 9.2L2.8 12z"></path><path d="M9.5 14v-2.5h5M12.5 9l2 2.5-2 2.5"></path></svg> 101 E Huron St, Ann Arbor</a>
+      </div>
+    </div>
+    <p class="opens"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg> Check-in opens at 1:24 PM</p>
+  </article>
+    </section>
+
+    <button class="link-row add-row" data-act="personal" type="button">
+      <svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg><span><b>Add a meeting that isn't listed</b><br>
+      <span class="muted small">One you're at now, or one coming up this week. It counts, marked as added by you.</span></span><svg class="ic muted" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
+    </button>
+  </div></main>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#today" class="tab ">
+    <svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11L12 4l8.5 7"></path><path d="M6 9.5V20h12V9.5"></path></svg><span>Today</span></a>
+      <a href="#meetings" class="tab on" aria-current="page">
+    <svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5l6 2.5 5.5-2.2v14.7L15 21.7l-6-2.5-5.5 2.2V6.7z"></path><path d="M9 4.5v14.7M15 7v14.7"></path></svg><span>Meetings</span></a>
+      <a href="#history" class="tab ">
+    <svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6.5h12M8 12h12M8 17.5h12"></path><circle cx="4" cy="6.5" r=".6"></circle><circle cx="4" cy="12" r=".6"></circle><circle cx="4" cy="17.5" r=".6"></circle></svg><span>History</span></a>
+      <a href="#you" class="tab ">
+    <svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.8"></circle><path d="M4.5 20c1.2-3.8 4-5.6 7.5-5.6s6.3 1.8 7.5 5.6"></path></svg><span>You</span></a>
+    </nav></div></body></html>

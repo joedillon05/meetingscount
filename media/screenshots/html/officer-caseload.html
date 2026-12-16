@@ -1,0 +1,171 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ActionsCount+ officer-caseload</title><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/officer.css"></head><body class=""><div id="app">
+    <header class="top">
+      <a class="brand" href="#caseload"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"></rect>
+    <path d="M9 9v14M13.5 9v14M18 9v14M22.5 9v14" stroke="var(--brand-ink)" stroke-width="2.6" stroke-linecap="round"></path>
+    <path d="M6.5 16.5l5.5 5.5L26 8" fill="none" stroke="var(--brand)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"></path>
+    <path d="M6.5 16.5l5.5 5.5L26 8" fill="none" stroke="var(--brand-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>ActionsCount+</span></a>
+      <span class="org">Washtenaw County</span>
+      <nav class="nav" aria-label="Sections">
+        
+        <a data-nav="caseload" href="#caseload" class="on"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.3"></circle><path d="M3 19.5c.9-3.3 3.2-5 6-5s5.1 1.7 6 5"></path><path d="M15.5 5.6a3.2 3.2 0 0 1 0 6M17.5 14.8c1.8.6 3 2.2 3.5 4.7"></path></svg><span>Caseload</span></a>
+        <a data-nav="queue" href="#queue"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 13.5l2.6-7.3A2 2 0 0 1 8 5h8a2 2 0 0 1 1.9 1.2l2.6 7.3V18a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18z"></path><path d="M3.5 13.5H8l1.5 2.5h5l1.5-2.5h4.5"></path></svg><span>Review queue</span><span class="count" id="qcount">32</span></a>
+        <a data-nav="meetings" href="#meetings"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg><span>Meetings</span></a>
+        
+        
+      </nav>
+      <span class="spacer"></span>
+      <a class="navlink" href="/ops">Ops</a><a class="navlink" href="/">Phone app</a>
+        <button class="chip demo" data-act="switch" type="button">Demo · Officer Ramirez</button>
+    </header>
+    <main id="view" tabindex="-1">
+    <div class="page-head"><div><h1>Caseload</h1>
+      <p class="muted">Washtenaw County · week of Dec 14</p></div>
+      <button class="btn" data-enrol="" type="button"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg> Add participant</button></div>
+    <div class="tiles">
+      <div class="tile "><span class="tv">11</span><span class="tk">participants</span></div>
+      <div class="tile ok"><span class="tv">7</span><span class="tk">on track this week</span></div>
+      <div class="tile bad"><span class="tv">3</span><span class="tk">behind this week</span></div>
+      <a class="tile warn" href="#queue"><span class="tv">32</span><span class="tk">waiting for a decision</span></a>
+      <div class="tile "><span class="tv">45</span><span class="tk">check-ins in the last 7 days</span></div>
+      <div class="tile "><span class="tv">89</span><span class="tk">average confidence</span></div>
+      <div class="tile warn"><span class="tv">20</span><span class="tk">without a check-out</span></div>
+    </div>
+    <section class="card flush">
+      <div class="toolbar">
+        <div class="seg" id="scopeSeg">
+          <button data-scope="all" class="on" type="button">Everyone</button>
+          <button data-scope="mine" class="" type="button">My caseload</button>
+        </div>
+        <div class="seg" id="statusSeg"><button data-st="" class="on" type="button">All</button><button data-st="short" class="" type="button">Behind</button><button data-st="pending" class="" type="button">Awaiting review</button><button data-st="met" class="" type="button">On track</button></div>
+        <input type="search" id="csearch" placeholder="Search name or case" value="" aria-label="Search name or case">
+        <span class="spacer"></span><span class="muted small" id="ccount">11 participants</span>
+      </div>
+      <div class="table-wrap"><table class="grid" id="ctable">
+        <thead><tr>
+          <th data-k="name" scope="col" aria-sort="none">Participant</th><th data-k="officer" scope="col" aria-sort="none">Officer</th>
+          <th scope="col">This week</th><th data-k="last_checkin_at" scope="col" aria-sort="none">Last check-in</th>
+          <th data-k="pending_reviews" scope="col" aria-sort="none">To decide</th><th data-k="overall" scope="col" aria-sort="none">Status</th>
+        </tr></thead><tbody id="crows"><tr data-id="11" tabindex="0">
+      <td><b>Jordan Ellis</b><div class="muted small">26-1214-FH</div></td>
+      <td>Ramirez</td>
+      <td><div class="reqs"><div class="prog" title="0 counted, 0 waiting on a decision, needs 3">
+    <span class="bar"><i class="done" style="width:0%"></i><i class="pend" style="left:0%;width:0%"></i></span>
+    <span class="n">0/3</span>
+    <span class="cat">Public</span></div></div></td>
+      <td class="" title="">never</td>
+      <td><span class="muted">0</span></td>
+      <td><span class="badge tone-bad"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg> Behind</span></td>
+    </tr><tr data-id="8" tabindex="0">
+      <td><b>Sam Okafor</b><div class="muted small">26-1423-FH</div></td>
+      <td>Chen</td>
+      <td><div class="reqs"><div class="prog" title="0 counted, 0 waiting on a decision, needs 3">
+    <span class="bar"><i class="done" style="width:0%"></i><i class="pend" style="left:0%;width:0%"></i></span>
+    <span class="n">0/3</span>
+    <span class="cat">Public</span></div></div></td>
+      <td class="stale" title="Wed, Dec 2, 9:55 AM"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v5"></path><path d="M12 16.5v.5"></path><circle cx="12" cy="12" r="9"></circle></svg>14 days ago</td>
+      <td><span class="muted">0</span></td>
+      <td><span class="badge tone-bad"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg> Behind</span></td>
+    </tr><tr data-id="3" tabindex="0">
+      <td><b>Tyler Nowak</b><div class="muted small">26-6018-FH</div></td>
+      <td>Ramirez</td>
+      <td><div class="reqs"><div class="prog" title="3 counted, 0 waiting on a decision, needs 3">
+    <span class="bar"><i class="done" style="width:100%"></i><i class="pend" style="left:100%;width:0%"></i></span>
+    <span class="n">3/3</span>
+    <span class="cat">Public</span></div><div class="prog" title="0 counted, 0 waiting on a decision, needs 1">
+    <span class="bar"><i class="done" style="width:0%"></i><i class="pend" style="left:0%;width:0%"></i></span>
+    <span class="n">0/1</span>
+    <span class="cat">Community service</span></div></div></td>
+      <td class="" title="Wed, Dec 16, 11:10 AM">34 min ago</td>
+      <td><span class="muted">0</span></td>
+      <td><span class="badge tone-bad"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg> Behind</span></td>
+    </tr><tr data-id="7" tabindex="0">
+      <td><b>Devon Hargrove</b><div class="muted small">26-6266-FH</div></td>
+      <td>Chen</td>
+      <td><div class="reqs"><div class="prog" title="2 counted, 3 waiting on a decision, needs 3">
+    <span class="bar"><i class="done" style="width:66.66666666666666%"></i><i class="pend" style="left:66.66666666666666%;width:100%"></i></span>
+    <span class="n">2/3 <span class="muted">+3</span></span>
+    <span class="cat">Public</span></div></div></td>
+      <td class="" title="Wed, Dec 16, 11:37 AM">6 min ago</td>
+      <td><span class="badge tone-warn sm">21</span></td>
+      <td><span class="badge tone-warn"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg> Awaiting review</span></td>
+    </tr><tr data-id="4" tabindex="0">
+      <td><b>Aisha Bello</b><div class="muted small">26-2392-FH</div></td>
+      <td>Ramirez</td>
+      <td><div class="reqs"><div class="prog" title="3 counted, 2 waiting on a decision, needs 3">
+    <span class="bar"><i class="done" style="width:100%"></i><i class="pend" style="left:100%;width:66.66666666666666%"></i></span>
+    <span class="n">3/3 <span class="muted">+2</span></span>
+    <span class="cat">Public</span></div></div></td>
+      <td class="" title="Wed, Dec 16, 11:06 AM">38 min ago</td>
+      <td><span class="badge tone-warn sm">10</span></td>
+      <td><span class="badge tone-ok"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"></path></svg> On track</span></td>
+    </tr><tr data-id="5" tabindex="0">
+      <td><b>Chris Lindqvist</b><div class="muted small">26-8856-FH</div></td>
+      <td>Ramirez</td>
+      <td><div class="reqs"><div class="prog" title="4 counted, 0 waiting on a decision, needs 3">
+    <span class="bar"><i class="done" style="width:100%"></i><i class="pend" style="left:100%;width:0%"></i></span>
+    <span class="n">4/3</span>
+    <span class="cat">Public</span></div></div></td>
+      <td class="" title="Wed, Dec 16, 11:08 AM">36 min ago</td>
+      <td><span class="badge tone-warn sm">1</span></td>
+      <td><span class="badge tone-ok"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"></path></svg> On track</span></td>
+    </tr><tr data-id="2" tabindex="0">
+      <td><b>Dana Ruiz</b><div class="muted small">26-8767-FH</div></td>
+      <td>Ramirez</td>
+      <td><div class="reqs"><div class="prog" title="5 counted, 0 waiting on a decision, needs 3">
+    <span class="bar"><i class="done" style="width:100%"></i><i class="pend" style="left:100%;width:0%"></i></span>
+    <span class="n">5/3</span>
+    <span class="cat">Public</span></div><div class="prog" title="1 counted, 0 waiting on a decision, needs 1">
+    <span class="bar"><i class="done" style="width:100%"></i><i class="pend" style="left:100%;width:0%"></i></span>
+    <span class="n">1/1</span>
+    <span class="cat">Community service</span></div></div></td>
+      <td class="" title="Wed, Dec 16, 10:54 AM">49 min ago</td>
+      <td><span class="muted">0</span></td>
+      <td><span class="badge tone-ok"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"></path></svg> On track</span></td>
+    </tr><tr data-id="6" tabindex="0">
+      <td><b>Jenna Park</b><div class="muted small">26-2735-FH</div></td>
+      <td>Chen</td>
+      <td><div class="reqs"><div class="prog" title="5 counted, 0 waiting on a decision, needs 3">
+    <span class="bar"><i class="done" style="width:100%"></i><i class="pend" style="left:100%;width:0%"></i></span>
+    <span class="n">5/3</span>
+    <span class="cat">Public</span></div><div class="prog" title="1 counted, 0 waiting on a decision, needs 1">
+    <span class="bar"><i class="done" style="width:100%"></i><i class="pend" style="left:100%;width:0%"></i></span>
+    <span class="n">1/1</span>
+    <span class="cat">Community service</span></div></div></td>
+      <td class="" title="Wed, Dec 16, 11:08 AM">35 min ago</td>
+      <td><span class="muted">0</span></td>
+      <td><span class="badge tone-ok"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"></path></svg> On track</span></td>
+    </tr><tr data-id="1" tabindex="0">
+      <td><b>Marcus Webb</b><div class="muted small">26-3141-FH</div></td>
+      <td>Ramirez</td>
+      <td><div class="reqs"><div class="prog" title="5 counted, 0 waiting on a decision, needs 3">
+    <span class="bar"><i class="done" style="width:100%"></i><i class="pend" style="left:100%;width:0%"></i></span>
+    <span class="n">5/3</span>
+    <span class="cat">Public</span></div><div class="prog" title="1 counted, 0 waiting on a decision, needs 1">
+    <span class="bar"><i class="done" style="width:100%"></i><i class="pend" style="left:100%;width:0%"></i></span>
+    <span class="n">1/1</span>
+    <span class="cat">Community service</span></div></div></td>
+      <td class="" title="Wed, Dec 16, 11:08 AM">35 min ago</td>
+      <td><span class="muted">0</span></td>
+      <td><span class="badge tone-ok"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"></path></svg> On track</span></td>
+    </tr><tr data-id="10" tabindex="0">
+      <td><b>Pat Moreau</b><div class="muted small">26-5225-FH</div></td>
+      <td>Chen</td>
+      <td><div class="reqs"><div class="prog" title="5 counted, 0 waiting on a decision, needs 3">
+    <span class="bar"><i class="done" style="width:100%"></i><i class="pend" style="left:100%;width:0%"></i></span>
+    <span class="n">5/3</span>
+    <span class="cat">Public</span></div></div></td>
+      <td class="" title="Wed, Dec 16, 11:14 AM">30 min ago</td>
+      <td><span class="muted">0</span></td>
+      <td><span class="badge tone-ok"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"></path></svg> On track</span></td>
+    </tr><tr data-id="9" tabindex="0">
+      <td><b>Riley Chen</b><div class="muted small">26-9054-FH</div></td>
+      <td>Chen</td>
+      <td><div class="reqs"><div class="prog" title="4 counted, 0 waiting on a decision, needs 3">
+    <span class="bar"><i class="done" style="width:100%"></i><i class="pend" style="left:100%;width:0%"></i></span>
+    <span class="n">4/3</span>
+    <span class="cat">Public</span></div></div></td>
+      <td class="" title="Wed, Dec 16, 11:01 AM">43 min ago</td>
+      <td><span class="muted">0</span></td>
+      <td><span class="badge tone-ok"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"></path></svg> On track</span></td>
+    </tr></tbody></table></div>
+    </section></main></div></body></html>

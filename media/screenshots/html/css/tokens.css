@@ -1,0 +1,69 @@
+/* ActionsCount+ design tokens, shared by every surface: the participant app,
+   the staff dashboard, sign-up, the sponsor page and the report.
+
+   Direction. A tally kept by hand: four strokes and a fifth that crosses
+   them. Every meeting someone attends is one stroke, and the fifth stroke is
+   a check, because a meeting only counts once it is verified. Cool clear
+   surfaces, near-black ink and one evergreen that means "this counts": the
+   primary action, a counted meeting, selection and focus. Amber and red only
+   mark review and refusal.
+
+   Type is Atkinson Hyperlegible, drawn by the Braille Institute so letters
+   that look alike (I l 1, O 0, rn m) stay apart. People read this app on a
+   phone outside a meeting, sometimes in a hurry, and officers read codes and
+   times off it, so legibility is the brand. Its mono twin sets times, counts
+   and codes. Weights 400, 500 and 600.
+
+   Light and dark themes. Every colour elsewhere is a token. */
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("../fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Mono";
+  src: url("../fonts/atkinson-hyperlegible-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800; font-style: normal; font-display: swap;
+}
+
+:root {
+  /* cool, clear surfaces with a trace of green, never cream */
+  --bg: #f3f5f4; --surface: #ffffff; --surface-2: #e9eeec; --line: #dbe2df; --line-2: #c6cfcb;
+  --ink: #0d1513; --ink-2: #3b4743; --muted: #5c6964;
+
+  /* evergreen: what counts. Links, selection, focus, the primary action */
+  --brand: #0b6b50; --brand-ink: #ffffff; --brand-tint: #e2f2eb; --brand-line: #b3dbc8;
+  --act: #0b6b50; --act-ink: #ffffff; --act-hover: #085a43;
+
+  --ok: #0b6b50; --ok-bg: #e2f2eb; --ok-strong: #14a372;
+  --warn: #855300; --warn-bg: #fcf1d9; --warn-strong: #de9d16;
+  --bad: #b42318; --bad-bg: #fdecea; --bad-strong: #df4430;
+
+  --shadow: 0 1px 2px rgba(13, 21, 19, .06);
+  --shadow-lg: 0 16px 40px rgba(13, 21, 19, .16);
+
+  --r: 16px; --r-sm: 10px; --r-xs: 6px;
+  --font: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "Atkinson Hyperlegible Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --t-fast: 140ms; --t-mid: 200ms; --t-slow: 320ms;
+  --nav-h: 0px;
+  color-scheme: light;
+}
+
+/* Evening meetings: deep green-black, with a mint that still reads as "counts". */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0c1110; --surface: #121a18; --surface-2: #1a2421; --line: #24302c; --line-2: #31403b;
+    --ink: #e8efec; --ink-2: #a9b7b2; --muted: #84928d;
+    --brand: #5fd3a6; --brand-ink: #04140e; --brand-tint: #10291f; --brand-line: #1f4a39;
+    --act: #5fd3a6; --act-ink: #04140e; --act-hover: #82e0bb;
+    --ok: #6fdcaf; --ok-bg: #0f2a1f; --ok-strong: #2fb886;
+    --warn: #f2c46b; --warn-bg: #2b2110; --warn-strong: #d9a031;
+    --bad: #ff9a8c; --bad-bg: #33150f; --bad-strong: #e65a46;
+    --shadow: none;
+    --shadow-lg: 0 16px 40px rgba(0, 0, 0, .55);
+    color-scheme: dark;
+  }
+}
