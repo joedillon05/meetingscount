@@ -1,42 +1,43 @@
 /* The create-a-profile page. One column, one thing at a time, the same
    shapes as the participant sign-in so it feels like the same app. */
 
-.join-body { background: var(--surface); color: var(--ink); min-height: 100dvh; }
+.join-body { background: var(--bg); color: var(--ink); min-height: 100dvh; }
 .join {
-  max-width: 440px; margin: 0 auto; display: grid; gap: 14px;
-  padding: calc(40px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom));
+  max-width: 440px; margin: 0 auto; display: grid; gap: 16px;
+  padding: calc(40px + env(safe-area-inset-top)) 24px calc(32px + env(safe-area-inset-bottom));
 }
-.join-head { display: flex; align-items: center; gap: 9px; font-weight: 700; margin-bottom: 14px; }
-.join-head .logo { width: 30px; height: 30px; }
-.join h1 { font-size: 30px; line-height: 1.12; letter-spacing: -.025em; font-weight: 780; text-wrap: balance; }
-.join form { display: grid; gap: 8px; margin-top: 6px; }
-.join label { font-size: 14px; font-weight: 650; color: var(--ink-2); margin-top: 6px; }
-.join label .muted { font-weight: 500; }
-.join .callout.note { margin: 14px 0 6px; background: var(--brand-tint); color: var(--ink-2); line-height: 1.4; }
-.join .callout.note .ic { color: var(--brand); }
-.join .btn { margin-top: 10px; }
+.join-head { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 16px; }
+.join-head b { font-weight: 600; }
+.join-head .logo { width: 28px; height: 28px; }
+.join h1 { font-size: 32px; line-height: 1.12; letter-spacing: -.02em; font-weight: 600; text-wrap: balance; }
+.join form { display: grid; gap: 8px; margin-top: 8px; }
+.join label { font-size: 14px; font-weight: 500; color: var(--ink-2); margin-top: 8px; }
+.join label .muted { font-weight: 400; }
+.join .callout.note { margin: 16px 0 8px; background: var(--surface-2); color: var(--ink-2); line-height: 1.45; }
+.join .callout.note .ic { color: var(--muted); }
+.join .btn { margin-top: 12px; }
 .join .btn + .btn { margin-top: 0; }
-.join .err { color: var(--bad); font-weight: 600; font-size: 14px; }
+.join .err { color: var(--bad); font-weight: 500; font-size: 14px; }
 .join .err[hidden] { display: none; }
 .join .fine a { color: var(--brand); }
-.join .steps { display: flex; gap: 6px; margin-bottom: 6px; }
-.join .steps i { flex: 1; height: 4px; border-radius: 99px; background: var(--line); }
+/* Where you are in sign-up: one segment per step, like slots on a slip. */
+.join .steps { display: flex; gap: 4px; margin-bottom: 8px; }
+.join .steps i { flex: 1; height: 4px; border-radius: 2px; background: var(--line-2); }
 .join .steps i.on { background: var(--brand); }
-.code-input { font-size: 30px; letter-spacing: .34em; text-align: center; font-variant-numeric: tabular-nums;
-  padding: 14px 10px; font-weight: 700; }
-b.code { font-size: 19px; letter-spacing: .1em; font-variant-numeric: tabular-nums; }
-.price { display: grid; gap: 4px; padding: 16px; border-radius: var(--r); background: var(--surface-2); margin-top: 4px; }
-.price b { font-size: 24px; letter-spacing: -.01em; }
+.code-input { font: 500 28px/1 var(--mono); letter-spacing: .32em; text-align: center; padding: 16px 8px; }
+b.code { font: 500 19px var(--mono); letter-spacing: .1em; }
+.price { display: grid; gap: 4px; padding: 16px 20px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); margin-top: 4px; }
+.price b { font-size: 28px; font-weight: 500; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .price .ic { color: var(--ok-strong); }
-.join .hero-ic { margin: 4px 0 2px; }
-.promo { border: 1px solid var(--line); border-radius: var(--r-sm); padding: 0 14px; }
-.promo summary { cursor: pointer; font-weight: 650; color: var(--brand); padding: 12px 0; list-style: none; }
+.join .hero-ic { margin: 8px 0 4px; }
+.promo { border: 1px solid var(--line); border-radius: var(--r-sm); padding: 0 16px; }
+.promo summary { cursor: pointer; font-weight: 500; color: var(--ink-2); padding: 12px 0; list-style: none; }
 .promo summary::-webkit-details-marker { display: none; }
-.promo summary::before { content: "+ "; }
+.promo summary::before { content: "+ "; font-family: var(--mono); color: var(--muted); }
 .promo[open] summary::before { content: "\2013 "; }
-.promo label { display: block; margin-top: 2px; }
-.promo input { margin-top: 6px; text-transform: uppercase; }
-.promo input::placeholder { text-transform: none; }
+.promo label { display: block; margin-top: 4px; }
+.promo input { margin-top: 8px; text-transform: uppercase; font-family: var(--mono); }
+.promo input::placeholder { text-transform: none; font-family: var(--font); }
 .promo .fine { margin: 8px 0 12px; }
 .join .plain { margin-top: 4px; }
 .join .center { justify-items: center; text-align: center; }
