@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>.t{fill:#0b6b50}.s{stroke:#0b6b50}.i{stroke:#fff}@media (prefers-color-scheme:dark){.t{fill:#5fd3a6}.s{stroke:#5fd3a6}.i{stroke:#04140e}}</style>
+  <rect class="t" width="32" height="32" rx="8"/>
+  <path class="i" d="M9 9v14M13.5 9v14M18 9v14M22.5 9v14" stroke-width="2.6" stroke-linecap="round"/>
+  <path class="s" d="M6.5 16.5l5.5 5.5L26 8" fill="none" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path class="i" d="M6.5 16.5l5.5 5.5L26 8" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

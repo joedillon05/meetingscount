@@ -1,0 +1,197 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ActionsCount+ court-page</title><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/officer.css"></head><body class=""><div id="app">
+    <header class="top">
+      <a class="brand" href="#court"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"></rect>
+    <path d="M9 9v14M13.5 9v14M18 9v14M22.5 9v14" stroke="var(--brand-ink)" stroke-width="2.6" stroke-linecap="round"></path>
+    <path d="M6.5 16.5l5.5 5.5L26 8" fill="none" stroke="var(--brand)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"></path>
+    <path d="M6.5 16.5l5.5 5.5L26 8" fill="none" stroke="var(--brand-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>ActionsCount+</span></a>
+      <span class="org">Washtenaw County</span>
+      <nav class="nav" aria-label="Sections">
+        <a data-nav="court" href="#court" class="on"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.5c0 4.5-3 8-7 9.5-4-1.5-7-5-7-9.5V6z"></path></svg><span>Court</span></a>
+      </nav>
+      <span class="spacer"></span>
+      <a class="navlink" href="/ops">Ops</a><a class="navlink" href="/">Phone app</a>
+        <button class="chip demo" data-act="switch" type="button">Demo · Judge Alvarez</button>
+    </header>
+    <main id="view" tabindex="-1">
+    <div class="page-head"><div><h1>Court</h1>
+      <p class="muted">Washtenaw County · everyone the court has enrolled, and what it pays for ActionsCount+</p></div></div>
+    <div class="tiles">
+      <button class="tile " type="button" data-cf="">
+    <span class="tv">11</span><span class="tk">participants enrolled</span></button>
+      <button class="tile ok" type="button" data-cf="met">
+    <span class="tv">7</span><span class="tk">on track this period</span></button>
+      <button class="tile bad" type="button" data-cf="short">
+    <span class="tv">3</span><span class="tk">behind this period</span></button>
+      <button class="tile warn" type="button" data-cf="pending">
+    <span class="tv">1</span><span class="tk">awaiting review</span></button>
+      <button class="tile " type="button" data-cf="ended">
+    <span class="tv">0</span><span class="tk">order ended or account off</span></button>
+      
+    </div>
+    <div class="msplit">
+      <section class="card flush">
+        <div class="toolbar">
+          <div class="seg" id="courtSeg"><button data-cf="" class="on" type="button">All</button><button data-cf="short" class="" type="button">Behind</button><button data-cf="pending" class="" type="button">Awaiting review</button><button data-cf="met" class="" type="button">On track</button><button data-cf="ended" class="" type="button">Ended</button></div>
+          <input type="search" id="courtQ" placeholder="Search name, case or program" value="" aria-label="Search participants">
+          <span class="spacer"></span><span class="muted small" id="courtCount">11 of 11</span>
+        </div>
+        <div class="table-wrap tall"><table class="grid">
+          <thead><tr><th scope="col">Participant</th><th scope="col">Program</th><th scope="col">Officer</th>
+            <th scope="col">Enrolled</th><th scope="col">This period</th><th scope="col">Last check-in</th><th scope="col">Status</th></tr></thead>
+          <tbody id="courtRows"><tr>
+      <td><b>Aisha Bello</b><div class="muted small">26-2392-FH</div></td>
+      <td>OWI Probation</td>
+      <td>Ramirez</td>
+      <td class="nowrap">Oct 17</td>
+      <td><div class="reqs"><div class="prog" title="3 counted, 2 waiting on a decision, needs 3">
+    <span class="bar"><i class="done" style="width:100%"></i><i class="pend" style="left:100%;width:66.66666666666666%"></i></span>
+    <span class="n">3/3 <span class="muted">+2</span></span>
+    <span class="cat">Public</span></div></div></td>
+      <td title="Wed, Dec 16, 11:06 AM">38 min ago</td>
+      <td><span class="badge tone-ok"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"></path></svg> On track</span></td>
+    </tr><tr>
+      <td><b>Chris Lindqvist</b><div class="muted small">26-8856-FH</div></td>
+      <td>OWI Probation</td>
+      <td>Ramirez</td>
+      <td class="nowrap">Oct 17</td>
+      <td><div class="reqs"><div class="prog" title="4 counted, 0 waiting on a decision, needs 3">
+    <span class="bar"><i class="done" style="width:100%"></i><i class="pend" style="left:100%;width:0%"></i></span>
+    <span class="n">4/3</span>
+    <span class="cat">Public</span></div></div></td>
+      <td title="Wed, Dec 16, 11:08 AM">36 min ago</td>
+      <td><span class="badge tone-ok"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"></path></svg> On track</span></td>
+    </tr><tr>
+      <td><b>Dana Ruiz</b><div class="muted small">26-8767-FH</div></td>
+      <td>OWI Probation</td>
+      <td>Ramirez</td>
+      <td class="nowrap">Oct 17</td>
+      <td><div class="reqs"><div class="prog" title="5 counted, 0 waiting on a decision, needs 3">
+    <span class="bar"><i class="done" style="width:100%"></i><i class="pend" style="left:100%;width:0%"></i></span>
+    <span class="n">5/3</span>
+    <span class="cat">Public</span></div><div class="prog" title="1 counted, 0 waiting on a decision, needs 1">
+    <span class="bar"><i class="done" style="width:100%"></i><i class="pend" style="left:100%;width:0%"></i></span>
+    <span class="n">1/1</span>
+    <span class="cat">Community service</span></div></div></td>
+      <td title="Wed, Dec 16, 10:54 AM">49 min ago</td>
+      <td><span class="badge tone-ok"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"></path></svg> On track</span></td>
+    </tr><tr>
+      <td><b>Devon Hargrove</b><div class="muted small">26-6266-FH</div></td>
+      <td>Sobriety Court</td>
+      <td>Chen</td>
+      <td class="nowrap">Oct 17</td>
+      <td><div class="reqs"><div class="prog" title="2 counted, 3 waiting on a decision, needs 3">
+    <span class="bar"><i class="done" style="width:66.66666666666666%"></i><i class="pend" style="left:66.66666666666666%;width:100%"></i></span>
+    <span class="n">2/3 <span class="muted">+3</span></span>
+    <span class="cat">Public</span></div></div></td>
+      <td title="Wed, Dec 16, 11:37 AM">6 min ago</td>
+      <td><span class="badge tone-warn"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg> Awaiting review</span></td>
+    </tr><tr>
+      <td><b>Jenna Park</b><div class="muted small">26-2735-FH</div></td>
+      <td>Sobriety Court</td>
+      <td>Chen</td>
+      <td class="nowrap">Oct 17</td>
+      <td><div class="reqs"><div class="prog" title="5 counted, 0 waiting on a decision, needs 3">
+    <span class="bar"><i class="done" style="width:100%"></i><i class="pend" style="left:100%;width:0%"></i></span>
+    <span class="n">5/3</span>
+    <span class="cat">Public</span></div><div class="prog" title="1 counted, 0 waiting on a decision, needs 1">
+    <span class="bar"><i class="done" style="width:100%"></i><i class="pend" style="left:100%;width:0%"></i></span>
+    <span class="n">1/1</span>
+    <span class="cat">Community service</span></div></div></td>
+      <td title="Wed, Dec 16, 11:08 AM">35 min ago</td>
+      <td><span class="badge tone-ok"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"></path></svg> On track</span></td>
+    </tr><tr>
+      <td><b>Jordan Ellis</b><div class="muted small">26-1214-FH</div></td>
+      <td>OWI Probation</td>
+      <td>Ramirez</td>
+      <td class="nowrap">Dec 16</td>
+      <td><div class="reqs"><div class="prog" title="0 counted, 0 waiting on a decision, needs 3">
+    <span class="bar"><i class="done" style="width:0%"></i><i class="pend" style="left:0%;width:0%"></i></span>
+    <span class="n">0/3</span>
+    <span class="cat">Public</span></div></div></td>
+      <td title="">never</td>
+      <td><span class="badge tone-bad"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg> Behind</span></td>
+    </tr><tr>
+      <td><b>Marcus Webb</b><div class="muted small">26-3141-FH</div></td>
+      <td>OWI Probation</td>
+      <td>Ramirez</td>
+      <td class="nowrap">Oct 17</td>
+      <td><div class="reqs"><div class="prog" title="5 counted, 0 waiting on a decision, needs 3">
+    <span class="bar"><i class="done" style="width:100%"></i><i class="pend" style="left:100%;width:0%"></i></span>
+    <span class="n">5/3</span>
+    <span class="cat">Public</span></div><div class="prog" title="1 counted, 0 waiting on a decision, needs 1">
+    <span class="bar"><i class="done" style="width:100%"></i><i class="pend" style="left:100%;width:0%"></i></span>
+    <span class="n">1/1</span>
+    <span class="cat">Community service</span></div></div></td>
+      <td title="Wed, Dec 16, 11:08 AM">35 min ago</td>
+      <td><span class="badge tone-ok"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"></path></svg> On track</span></td>
+    </tr><tr>
+      <td><b>Pat Moreau</b><div class="muted small">26-5225-FH</div></td>
+      <td>Sobriety Court</td>
+      <td>Chen</td>
+      <td class="nowrap">Oct 17</td>
+      <td><div class="reqs"><div class="prog" title="5 counted, 0 waiting on a decision, needs 3">
+    <span class="bar"><i class="done" style="width:100%"></i><i class="pend" style="left:100%;width:0%"></i></span>
+    <span class="n">5/3</span>
+    <span class="cat">Public</span></div></div></td>
+      <td title="Wed, Dec 16, 11:14 AM">30 min ago</td>
+      <td><span class="badge tone-ok"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"></path></svg> On track</span></td>
+    </tr><tr>
+      <td><b>Riley Chen</b><div class="muted small">26-9054-FH</div></td>
+      <td>Sobriety Court</td>
+      <td>Chen</td>
+      <td class="nowrap">Dec 12</td>
+      <td><div class="reqs"><div class="prog" title="4 counted, 0 waiting on a decision, needs 3">
+    <span class="bar"><i class="done" style="width:100%"></i><i class="pend" style="left:100%;width:0%"></i></span>
+    <span class="n">4/3</span>
+    <span class="cat">Public</span></div></div></td>
+      <td title="Wed, Dec 16, 11:01 AM">43 min ago</td>
+      <td><span class="badge tone-ok"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"></path></svg> On track</span></td>
+    </tr><tr>
+      <td><b>Sam Okafor</b><div class="muted small">26-1423-FH</div></td>
+      <td>Sobriety Court</td>
+      <td>Chen</td>
+      <td class="nowrap">Oct 17</td>
+      <td><div class="reqs"><div class="prog" title="0 counted, 0 waiting on a decision, needs 3">
+    <span class="bar"><i class="done" style="width:0%"></i><i class="pend" style="left:0%;width:0%"></i></span>
+    <span class="n">0/3</span>
+    <span class="cat">Public</span></div></div></td>
+      <td title="Wed, Dec 2, 9:55 AM">14 days ago</td>
+      <td><span class="badge tone-bad"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg> Behind</span></td>
+    </tr><tr>
+      <td><b>Tyler Nowak</b><div class="muted small">26-6018-FH</div></td>
+      <td>OWI Probation</td>
+      <td>Ramirez</td>
+      <td class="nowrap">Oct 17</td>
+      <td><div class="reqs"><div class="prog" title="3 counted, 0 waiting on a decision, needs 3">
+    <span class="bar"><i class="done" style="width:100%"></i><i class="pend" style="left:100%;width:0%"></i></span>
+    <span class="n">3/3</span>
+    <span class="cat">Public</span></div><div class="prog" title="0 counted, 0 waiting on a decision, needs 1">
+    <span class="bar"><i class="done" style="width:0%"></i><i class="pend" style="left:0%;width:0%"></i></span>
+    <span class="n">0/1</span>
+    <span class="cat">Community service</span></div></div></td>
+      <td title="Wed, Dec 16, 11:10 AM">34 min ago</td>
+      <td><span class="badge tone-bad"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg> Behind</span></td>
+    </tr></tbody></table></div>
+        <p class="fine court-programs">OWI Probation: 6 · Sobriety Court: 5</p>
+      </section>
+      <div class="mside">
+        <section class="card" id="courtBill">
+    <div class="row between"><h2 class="h2 flush">Paying for ActionsCount+</h2><span class="badge tone-neutral sm">Payments off</span></div>
+    <p class="small">Payments are not switched on here. Nothing is owed.</p>
+    <dl class="kv bal">
+      
+      <dt>Enrolled today</dt><dd>11 participants</dd>
+      
+      
+      
+      
+    </dl>
+    
+    
+    
+    </section>
+        <section class="card flush" id="courtInv"><div class="toolbar"><h2 class="h2 flush">Invoices</h2></div>
+    
+    <p class="muted small court-inv-msg">Invoices show here once payments are switched on.</p></section>
+      </div>
+    </div></main></div></body></html>
