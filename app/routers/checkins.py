@@ -15,7 +15,8 @@ from ..geo import haversine_m, meters_to_feet
 from ..models import CheckIn, CheckInStatus, Dispute, Meeting, MeetingSource, Role, User
 from ..reviewing import note_out, review_out, states_for
 from ..schemas import CheckInIn, CheckOutIn, DisputeIn, checkin_out
-from ..verification import CheckInContext, MeetingSpec, verify
+from ..verification import (DEFAULT_CRITERIA, CheckInContext, LocationPatternCriterion,
+                            MeetingSpec, verify)
 
 router = APIRouter(prefix="/api/checkins", tags=["checkins"])
 
@@ -27,6 +28,27 @@ def _spec(m: Meeting) -> MeetingSpec:
     return MeetingSpec(id=m.id, name=m.name, lat=m.lat, lng=m.lng, starts_at=m.starts_at,
                        duration_min=m.duration_min, radius_ft=m.radius_ft,
                        time_window_min=m.time_window_min, category=m.category.value)
+
+
+HISTORY_PINS = 200     # the most recent check-ins looked at for repeats and travel
+
+
+def pin_history(db: Session, user: User) -> list[dict]:
+    """
+    Where this person's phone put them before: each recent check-in and
+    check-out that still has its pin (pins are deleted after the retention
+    period). Rejected attempts count too, since a faked spot is faked either way.
+    """
+    rows = db.scalars(
+        select(CheckIn).where(CheckIn.user_id == user.id, CheckIn.lat.is_not(None))
+        .order_by(CheckIn.checked_in_at.desc()).limit(HISTORY_PINS)).all()
+    out = []
+    for c in rows:
+        out.append({"lat": c.lat, "lng": c.lng, "at": c.checked_in_at, "kind": "check-in"})
+        if c.checked_out_at and c.checkout_lat is not None and c.checkout_lng is not None:
+            out.append({"lat": c.checkout_lat, "lng": c.checkout_lng, "at": c.checked_out_at,
+                        "kind": "check-out"})
+    return out
 
 
 def meeting_visible_to(m: Meeting | None, user: User) -> bool:
@@ -80,7 +102,13 @@ def check_in(body: CheckInIn, request: Request, response: Response,
     ctx = CheckInContext(meeting=_spec(m), lat=body.lat, lng=body.lng, at=at,
                          accuracy_m=body.accuracy_m, ip=ip,
                          user_agent=request.headers.get("user-agent"))
-    v = verify(ctx)
+    criteria = None
+    # The demo simulator places people by hand, so it would trip every one of these.
+    from_simulator = settings.DEMO and (body.at is not None or body.sim_ip is not None)
+    if settings.SPOOF_FLAGS and not from_simulator:
+        ctx.extra["history"] = pin_history(db, user)
+        criteria = DEFAULT_CRITERIA + [LocationPatternCriterion()]
+    v = verify(ctx, criteria)
 
     # Every attempt is stored, rejections included. That is the audit trail.
     c = CheckIn(county_id=m.county_id or user.county_id, meeting_id=m.id, user_id=user.id,

@@ -198,6 +198,112 @@ class NetworkCriterion:
         )
 
 
+class LocationPatternCriterion:
+    """
+    Signs that a location was typed in or faked rather than read off a phone.
+
+    A real GPS fix wobbles: two visits never land on the same spot to the
+    centimetre, a browser hands back coordinates with many decimal places, and
+    no phone is accurate to under a metre. Mock-location apps and typed-in
+    coordinates often get one of these wrong. Each signal on its own can have
+    an innocent cause, so this never rejects and never lowers confidence
+    (weight 0). It only keeps the check-in from being confirmed by itself, so
+    an officer looks at it.
+
+    The signals:
+      on_meeting_pin    exactly on the meeting's own map pin
+      repeat_pin        exactly where an earlier check-in or check-out was,
+                        more than REPEAT_AFTER ago
+      round_numbers     both coordinates have 4 decimal places or fewer
+      too_precise       the phone said it was accurate to under a metre
+      impossible_travel too far from their last recorded spot for the time
+                        between them, faster than MAX_SPEED_KMH
+
+    It needs the person's recent pins in ctx.extra["history"]: a list of
+    {"lat", "lng", "at", "kind"} with kind "check-in" or "check-out". The
+    router fills that in; without it the history signals are skipped. No
+    coordinates from the history go into the stored result, only distances
+    and times, because the pins themselves are deleted after the retention
+    period and the result is kept.
+    """
+    name = "location_pattern"
+    weight = 0.0
+    hard = False
+
+    SAME_PLACES = 6                        # decimal places; about 10 cm
+    REPEAT_AFTER = timedelta(minutes=30)   # a retry a few minutes later can repeat a fix
+    ROUND_PLACES = 4
+    MIN_ACCURACY_M = 1.0
+    MAX_SPEED_KMH = 200.0                  # faster than driving, short of a flight with the airport
+    MIN_TRAVEL_KM = 5.0                    # GPS error and short hops never count
+    TRAVEL_LOOKBACK = timedelta(hours=24)
+
+    @classmethod
+    def _same(cls, a_lat, a_lng, b_lat, b_lng) -> bool:
+        return (round(a_lat, cls.SAME_PLACES) == round(b_lat, cls.SAME_PLACES)
+                and round(a_lng, cls.SAME_PLACES) == round(b_lng, cls.SAME_PLACES))
+
+    @classmethod
+    def _places(cls, x: float) -> int:
+        text = repr(float(x))
+        if "e" in text or "E" in text:
+            return 99
+        return len(text.split(".")[1].rstrip("0")) if "." in text else 0
+
+    def evaluate(self, ctx: CheckInContext) -> CriterionResult:
+        signals: list[str] = []
+        words: list[str] = []
+        data: dict = {}
+
+        if self._same(ctx.lat, ctx.lng, ctx.meeting.lat, ctx.meeting.lng):
+            signals.append("on_meeting_pin")
+            words.append("exactly on the meeting's map pin")
+
+        if (self._places(ctx.lat) <= self.ROUND_PLACES
+                and self._places(ctx.lng) <= self.ROUND_PLACES):
+            signals.append("round_numbers")
+            words.append("coordinates with few decimal places, as if typed in")
+
+        if ctx.accuracy_m is not None and ctx.accuracy_m < self.MIN_ACCURACY_M:
+            signals.append("too_precise")
+            words.append(f"reported accurate to {ctx.accuracy_m:g} m, closer than phones get")
+
+        history = ctx.extra.get("history") or []
+        repeats = [h for h in history
+                   if h["at"] <= ctx.at - self.REPEAT_AFTER
+                   and self._same(ctx.lat, ctx.lng, h["lat"], h["lng"])]
+        if repeats:
+            first = min(repeats, key=lambda h: h["at"])
+            signals.append("repeat_pin")
+            words.append(f"the same spot, to the centimetre, as an earlier {first['kind']}")
+            data["repeat_of"] = {"kind": first["kind"], "at": first["at"].isoformat(),
+                                 "times": len(repeats)}
+
+        earlier = [h for h in history
+                   if ctx.at - self.TRAVEL_LOOKBACK <= h["at"] <= ctx.at]
+        if earlier:
+            last = max(earlier, key=lambda h: h["at"])
+            km = haversine_m(ctx.lat, ctx.lng, last["lat"], last["lng"]) / 1000
+            hours = max((ctx.at - last["at"]).total_seconds(), 60) / 3600
+            kmh = km / hours
+            if km >= self.MIN_TRAVEL_KM and kmh > self.MAX_SPEED_KMH:
+                miles, mph = km * 0.621371, kmh * 0.621371
+                minutes = (ctx.at - last["at"]).total_seconds() / 60
+                signals.append("impossible_travel")
+                words.append(f"{miles:.0f} miles from their {last['kind']} {minutes:.0f} min earlier "
+                             f"(about {mph:.0f} mph)")
+                data["travel"] = {"from": last["kind"], "at": last["at"].isoformat(),
+                                  "miles": round(miles, 1), "minutes": round(minutes, 1),
+                                  "mph": round(mph)}
+
+        data["signals"] = signals
+        if not signals:
+            return CriterionResult(self.name, True, 1.0, self.weight, self.hard,
+                                   "no signs of a typed-in or faked location", data)
+        return CriterionResult(self.name, False, 0.0, self.weight, self.hard,
+                               "location looks typed in or faked: " + "; ".join(words), data)
+
+
 # --------------------------------------------------------------------------- #
 # Engine
 # --------------------------------------------------------------------------- #

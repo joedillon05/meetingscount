@@ -23,7 +23,7 @@ const TABS = [
   ['decided', 'Decided, last 14 days'],
 ];
 const FILTERS = [
-  ['distance', 'Too far'], ['time', 'Timing'], ['gps', 'Weak GPS'],
+  ['distance', 'Too far'], ['time', 'Timing'], ['gps', 'Weak GPS'], ['spoof', 'Location looks faked'],
   ['note', 'Has a note'], ['week', 'This week'],
 ];
 
@@ -149,16 +149,29 @@ function visible() {
     for (const f of Q.filters) {
       if (f === 'note' && !(i.notes_count || i.replied)) return false;
       if (f === 'week' && !i.this_week) return false;
-      if (['distance', 'time', 'gps'].includes(f) && !kinds.has(f)) return false;
+      if (['distance', 'time', 'gps', 'spoof'].includes(f) && !kinds.has(f)) return false;
     }
     return true;
   });
 }
 
+/* The location_pattern rule, in a few words: its first signal, and how many more. */
+const SPOOF_WORDS = {
+  on_meeting_pin: 'Exactly on the map pin', repeat_pin: 'Same spot as before',
+  round_numbers: 'Typed-in location?', too_precise: 'Too-precise GPS', impossible_travel: 'Impossible travel',
+};
+function spoofText(r) {
+  const s = (r.data && r.data.signals) || [];
+  if (!s.length) return 'Location looks faked';
+  return SPOOF_WORDS[s[0]] + (s.length > 1 ? ` +${s.length - 1}` : '');
+}
+
 /* Why an item is here, in a few words: the hard failures if there are any,
-   otherwise the weakest soft signals. "Low confidence" tells nobody anything. */
+   otherwise the weakest soft signals. "Low confidence" tells nobody anything.
+   A faked-looking location always shows, though it carries no weight. */
 function signals(i) {
   const out = [];
+  const spoof = i.reasons.find(r => r.name === 'location_pattern' && !r.passed);
   const say = (r) => {
     const d = r.data || {};
     if (r.name === 'distance') return { kind: 'distance', text: r.passed ? `${feet(d.distance_ft)}, limit ${feet(d.radius_ft)}` : `${feet(d.distance_ft)} away` };
@@ -176,6 +189,7 @@ function signals(i) {
     scored.filter(r => r.score < 0.8).sort((a, b) => a.score - b.score).slice(0, 2)
       .forEach(r => { const s = say(r); if (s) out.push({ ...s, tone: 'warn' }); });
   }
+  if (spoof) out.push({ kind: 'spoof', text: spoofText(spoof), tone: 'warn' });
   if (!out.length) out.push({ kind: 'low', text: `Confidence ${i.confidence}`, tone: 'warn' });
   return out;
 }
@@ -380,6 +394,7 @@ function facts(d) {
   };
   const dist = reason(d, 'distance'), tw = reason(d, 'time_window'), gps = reason(d, 'gps_accuracy');
   const net = reason(d, 'network'), outD = reason(d, 'checkout_distance'), outT = reason(d, 'checkout_time');
+  const pat = reason(d, 'location_pattern');
   const m = Math.round(tw?.data?.minutes_from_start ?? 0);
   return [
     row('Distance', feet(d.distance_ft), dist, `limit ${feet(d.meeting.radius_ft)}`),
@@ -392,6 +407,7 @@ function facts(d) {
       [outD && `${feet(outD.data.distance_ft)} away`, outT && `left ${duration(outT.data.minutes_before_end)} early`].filter(Boolean).join(', ')),
     row('Network', net && !/not configured/.test(net.reason) ? (net.passed ? 'Looks normal' : 'VPN or proxy') : 'Not checked',
       net && !/not configured/.test(net.reason) ? net : null, d.ip ? esc(d.ip) : ''),
+    pat ? row('Location pattern', pat.passed ? 'No signs of faking' : esc(pat.reason.replace(/^[^:]*: /, '')), pat) : '',
     vouchRow(d, row),
     `<div class="fact info"><dt>Confidence</dt><dd><span class="conf"><i style="width:${d.confidence}%"></i></span><span>${d.confidence} of 100</span></dd></div>`,
   ].join('');
@@ -479,6 +495,8 @@ function suggestions(d, first) {
   s.add(['approved', 'Facilitator confirmed attendance.']);
   if (failed.has('distance')) s.add(['denied', 'Too far from the meeting with a good GPS fix.']);
   if (failed.has('time_window')) s.add(['denied', 'Outside the check-in window.']);
+  if (d.reasons.some(r => r.name === 'location_pattern' && !r.passed))
+    s.add(['more_info', "Your phone's location looked typed in or faked. Where were you, and what phone were you using?"]);
   if (d.state === 'waiting') s.add(['denied', 'No answer to my question.']);
   s.add(['more_info', 'Can the facilitator confirm you were there?']);
   if (failed.has('time_window')) s.add(['more_info', 'Why was the check-in so far from the start time?']);

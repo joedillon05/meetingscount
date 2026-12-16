@@ -59,6 +59,7 @@
           <tr><td>time_window</td><td>yes</td><td>within &plusmn;window of start; late arrivals lose points</td><td>2</td></tr>
           <tr><td>gps_accuracy</td><td>no</td><td>a big accuracy circle lowers confidence; wider than the geofence caps it</td><td>1.5</td></tr>
           <tr><td>network</td><td>no</td><td>VPN / proxy check; neutral until an IP intelligence provider is wired in</td><td>1.5</td></tr>
+          <tr><td>location_pattern</td><td>no</td><td>flags a location that looks typed in or faked: exactly on the meeting pin, the same spot to the centimetre as an earlier visit, round numbers, accuracy under 1 m, or travel faster than 200 km/h. Never rejects; <code>MC_SPOOF_FLAGS=0</code> turns it off</td><td>0</td></tr>
           <tr><td>checkout_distance</td><td>no</td><td>added at check-out if a second location sample is sent</td><td>0</td></tr>
         </table>
         <div class="muted" style="margin-top:4px">Confidence = weighted average of rule scores &times; 100. Add a rule by adding a class in <code>app/verification.py</code> and listing it in <code>DEFAULT_CRITERIA</code>.</div>

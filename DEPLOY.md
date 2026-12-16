@@ -369,6 +369,20 @@ for that terminal only, never in a file or a chat.
 4. Link the app: `import_people.py ... --stripe --yes` on the machine, as
    above. People imported earlier as covered are linked by the same run.
 
+## Flags for a faked location
+
+Every check-in is also checked for signs that the location was typed in or
+faked: exactly on the meeting's own map pin, the same spot to the centimetre
+as one of the person's earlier check-ins or check-outs, coordinates with four
+decimal places or fewer, a phone claiming accuracy under 1 metre, or a jump
+from their last recorded spot faster than 200 km/h (about 125 mph). Any one of
+these sends the check-in to the review queue with the reason spelled out, and
+the participant sees the same reason. It never rejects a check-in and never
+changes its confidence score, so an officer always decides.
+
+Nothing to set up and no cost. `MC_SPOOF_FLAGS=0` turns it off. The demo
+simulator is never checked, because it places people by hand.
+
 ## The meeting directory
 
 `fly.toml` names `MC_DIRECTORY_FILE`, and the container imports that list
