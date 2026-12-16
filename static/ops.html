@@ -3,28 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ActionsCount+ - Ops</title>
+<title>Ops · ActionsCount+</title>
 <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+<link rel="icon" href="/static/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/app/tokens.css">
 <link rel="stylesheet" href="/static/style.css">
 <style>
   main { max-width:1360px; margin:0 auto; padding:14px 16px 60px; display:grid; gap:14px; }
   .cols { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(330px,1fr); gap:14px; align-items:start; }
   @media (max-width:980px){ .cols { grid-template-columns:1fr; } }
-  #map { height:520px; border-radius:10px; background:#e9ebee; }
+  #map { height:520px; border-radius:10px; background:var(--surface-2); border:1px solid var(--line); }
   .chips { display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; }
-  .chips button { padding:6px 10px; font-size:13px; font-weight:500; background:#fff; color:var(--ink); border:1px solid var(--line); }
-  .chips button.on { background:#e8effd; border-color:#b8ccf7; color:var(--accent); font-weight:600; }
+  .chips button { padding:6px 12px; font-size:13px; font-weight:500; background:var(--surface); color:var(--ink-2); border:1px solid var(--line-2); border-radius:6px; }
+  .chips button.on { background:var(--act); border-color:var(--act); color:var(--act-ink); }
   .result { margin-top:10px; border-radius:10px; padding:10px 12px; border:1px solid; font-size:13px; }
-  .result.confirmed { background:var(--ok-bg); border-color:#b6e2b6; }
-  .result.flagged { background:var(--warn-bg); border-color:#f3d48a; }
-  .result.rejected { background:var(--bad-bg); border-color:#f1b8b8; }
-  .result h3 { text-transform:capitalize; font-size:16px; margin:0 0 4px; }
+  .result.confirmed { background:var(--ok-bg); border-color:var(--ok-strong); }
+  .result.flagged { background:var(--warn-bg); border-color:var(--warn-strong); }
+  .result.rejected { background:var(--bad-bg); border-color:var(--bad-strong); }
+  .result h3 { text-transform:capitalize; font-size:16px; font-weight:600; margin:0 0 4px; }
   .result ul { margin:6px 0 0; padding-left:18px; }
   .how { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; margin-top:8px; }
-  .how .step { background:#f9fafb; border-radius:10px; padding:10px 12px; font-size:13px; }
-  .how .step b { display:block; margin-bottom:3px; }
+  .how .step { background:var(--surface-2); border-radius:10px; padding:12px; font-size:13px; }
+  .how .step b { display:block; margin-bottom:4px; font-weight:600; }
   .how table { width:100%; border-collapse:collapse; font-size:12px; }
-  .how td, .how th { padding:5px 6px; border-bottom:1px solid #eee; text-align:left; }
+  .how td, .how th { padding:4px 8px; border-bottom:1px solid var(--line); text-align:left; }
+  .how th { font-weight:500; color:var(--muted); }
+  .how td:first-child { font-family:var(--mono); font-size:12px; }
   .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; vertical-align:-1px; }
   details summary { cursor:pointer; font-weight:600; }
 </style>
@@ -47,9 +51,9 @@
       <div class="step"><b>2. The participant taps Check in</b>Their phone reports where it thinks it is plus an accuracy figure. That pin is stored exactly as reported. The server, not the phone, stamps the time.</div>
       <div class="step"><b>3. Criteria run</b>Each rule scores the check-in on its own and writes a plain-English reason. Hard rules can reject outright; soft rules only move the confidence score.</div>
       <div class="step"><b>4. One of three outcomes, then a human</b>
-        <div><span class="dot" style="background:var(--ok)"></span><b style="display:inline">&#10003; Confirmed</b>: every rule passed, confidence &ge; 70. Counts.</div>
-        <div><span class="dot" style="background:var(--warn)"></span><b style="display:inline">! Flagged</b>: nothing hard failed but something is off. Goes to the review queue.</div>
-        <div><span class="dot" style="background:var(--bad)"></span><b style="display:inline">&#10007; Rejected</b>: too far, or outside the window. Also reviewable, and still stored.</div>
+        <div><span class="dot" style="background:var(--ok-strong)"></span><b style="display:inline">Confirmed</b>: every rule passed, confidence &ge; 70. Counts.</div>
+        <div><span class="dot" style="background:var(--warn-strong)"></span><b style="display:inline">Flagged</b>: nothing hard failed but something is off. Goes to the review queue.</div>
+        <div><span class="dot" style="background:var(--bad-strong)"></span><b style="display:inline">Rejected</b>: too far, or outside the window. Also reviewable, and still stored.</div>
         Nothing counts or fails against a court order until an officer decides.</div>
       <div class="step" style="grid-column:1/-1">
         <b>The rules today</b>
@@ -77,10 +81,10 @@
       <div id="map"></div>
       <div class="small muted" style="margin-top:6px">
         Black = meeting, dashed ring = allowed radius.
-        <span class="dot" style="background:var(--ok)"></span>confirmed
-        <span class="dot" style="background:var(--warn)"></span>flagged
-        <span class="dot" style="background:var(--bad)"></span>rejected;
-        shaded circle = reported GPS accuracy. Purple = the simulator.
+        <span class="dot" style="background:var(--ok-strong)"></span>confirmed
+        <span class="dot" style="background:var(--warn-strong)"></span>flagged
+        <span class="dot" style="background:var(--bad-strong)"></span>rejected;
+        shaded circle = reported GPS accuracy. Blue = the simulator.
         This page is admin-only and every load is written to the audit log.
       </div>
     </div>

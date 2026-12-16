@@ -8,8 +8,8 @@ const app = $('#app');
 const S = { ctx: {}, me: null, draft: null };
 
 function logo() {
-  return `<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--brand)"/>
-    <path d="M9.5 16.5l4.2 4.2 8.8-9.4" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  return `<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor"
+    stroke-width="2" stroke-dasharray="4.1 2.705"/><circle cx="16" cy="16" r="5.5" fill="var(--brand)"/></svg>`;
 }
 const head = () => `<div class="join-head">${logo()}<b>ActionsCount+</b></div>`;
 const steps = n => `<div class="steps" aria-hidden="true">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>`;

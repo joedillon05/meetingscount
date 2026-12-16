@@ -1,29 +1,69 @@
-/* ActionsCount+ design tokens, shared by the participant app and the staff
-   dashboard. Light and dark themes; every colour elsewhere is a token. */
+/* ActionsCount+ design tokens, shared by every surface: the participant app,
+   the staff dashboard, sign-up, the sponsor page and the report.
+
+   Direction. The world is the court record and the sign-in slip at a meeting:
+   warm paper, black ink, one registry blue. Surfaces stay quiet; colour goes
+   to what a person came to see (this week's count, a check-in result, the
+   evidence on a review). The signature is the dashed ring, the allowed
+   circle around a meeting, from the logo to the result to the maps.
+
+   Light and dark themes. Every colour elsewhere is a token. */
+
+@font-face {
+  font-family: "Public Sans";
+  src: url("/static/vendor/fonts/public-sans-latin-wght.woff2") format("woff2");
+  font-weight: 100 900; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Plex Mono";
+  src: url("/static/vendor/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Plex Mono";
+  src: url("/static/vendor/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+  font-weight: 500; font-style: normal; font-display: swap;
+}
 
 :root {
-  --bg: #f3f4f6; --surface: #fff; --surface-2: #f6f7f9; --line: #e2e5ea;
-  --ink: #12151a; --ink-2: #3d4350; --muted: #687080;
-  --brand: #2a45c8; --brand-ink: #fff; --brand-tint: #edf0fd; --brand-line: #c9d2f7;
-  --ok: #11703a; --ok-bg: #e5f4ea; --ok-strong: #1a9a4b;
-  --warn: #875600; --warn-bg: #fff3d9; --warn-strong: #e0a000;
-  --bad: #ae2418; --bad-bg: #fdebe9; --bad-strong: #d63a2c;
-  --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 1px 3px rgba(16, 24, 40, .04);
-  --shadow-lg: 0 18px 50px rgba(16, 24, 40, .22);
-  --r: 16px; --r-sm: 11px;
+  /* paper and ink */
+  --bg: #f6f5f1; --surface: #fffefb; --surface-2: #efede7; --line: #e2dfd7; --line-2: #d3cfc5;
+  --ink: #1c1a16; --ink-2: #4f4b43; --muted: #6f6a60;
+
+  /* registry blue: links, selection, focus, "you" on a map */
+  --brand: #2747a8; --brand-ink: #fff; --brand-tint: #e9edf8; --brand-line: #c3cdec;
+
+  /* the primary action is ink on paper, not a coloured button */
+  --act: #1c1a16; --act-ink: #f6f5f1; --act-hover: #34312b;
+
+  --ok: #1b6d3f; --ok-bg: #e3f0e6; --ok-strong: #2d9358;
+  --warn: #7f5300; --warn-bg: #f8eed8; --warn-strong: #cf9312;
+  --bad: #a6291d; --bad-bg: #f8e6e2; --bad-strong: #cc4436;
+
+  --shadow: 0 1px 2px rgba(28, 26, 22, .05);
+  --shadow-lg: 0 12px 32px rgba(28, 26, 22, .14);
+
+  --r: 14px; --r-sm: 10px; --r-xs: 6px;
+  --font: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --t-fast: 140ms; --t-mid: 200ms; --t-slow: 320ms;
   --nav-h: 0px;
   color-scheme: light;
 }
+
+/* Evening meetings: warm graphite, not blue-black. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0e1115; --surface: #171b21; --surface-2: #1d222a; --line: #2a3039;
-    --ink: #eef1f5; --ink-2: #c4cad4; --muted: #8e96a3;
-    --brand: #8098ff; --brand-ink: #0b1024; --brand-tint: #1c2446; --brand-line: #34427e;
-    --ok: #6fdc98; --ok-bg: #11301e; --ok-strong: #3cc070;
-    --warn: #f6c85a; --warn-bg: #33280e; --warn-strong: #e8b030;
-    --bad: #ff948a; --bad-bg: #3b1714; --bad-strong: #f0594b;
-    --shadow: 0 1px 2px rgba(0, 0, 0, .4);
-    --shadow-lg: 0 18px 50px rgba(0, 0, 0, .6);
+    --bg: #141311; --surface: #1b1a17; --surface-2: #24231f; --line: #302e29; --line-2: #3d3a34;
+    --ink: #eeebe4; --ink-2: #b6b1a7; --muted: #918c82;
+    --brand: #9cb0ff; --brand-ink: #10152a; --brand-tint: #1f2440; --brand-line: #39437a;
+    --act: #eeebe4; --act-ink: #141311; --act-hover: #ffffff;
+    --ok: #7fd6a2; --ok-bg: #15291d; --ok-strong: #46b674;
+    --warn: #efc56a; --warn-bg: #2d2412; --warn-strong: #d6a333;
+    --bad: #ff9c90; --bad-bg: #351a16; --bad-strong: #e85d4f;
+    --shadow: none;
+    --shadow-lg: 0 16px 40px rgba(0, 0, 0, .5);
     color-scheme: dark;
   }
 }
