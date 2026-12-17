@@ -992,29 +992,61 @@ const INVOICE = { open: ['Due', 'warn'], paid: ['Paid', 'ok'], void: ['Void', 'n
 const money = (cents, cur = 'usd') => cents == null ? 'n/a' : cur === 'usd'
   ? `$${(cents / 100).toLocaleString(undefined, { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 })}`
   : `${(cents / 100).toFixed(2)} ${cur.toUpperCase()}`;
-const C = { filter: '', search: '' };
+const C = { filter: '', search: '', county: null, counties: null };
+const COURT_KEY = 'mc.court.county';
+// Which court the page shows. Admins and judges have one, their own, and send
+// nothing; a superuser picks one, and every call names it.
+const courtPath = path => C.county ? `${path}?county_id=${C.county}` : path;
+
+async function pickCourt(params) {
+  if (S.me.role !== 'superuser') { C.county = null; return true; }
+  if (!C.counties) {
+    const r = await api('/api/court/counties');
+    C.counties = r.counties;
+    let kept = null;
+    try { kept = Number(sessionStorage.getItem(COURT_KEY)) || null; } catch { /* private mode */ }
+    C.county = kept || r.default;
+  }
+  const back = Number(params.get('court_county')) || null;     // back from Stripe with this court
+  if (back) C.county = back;
+  if (!C.counties.some(c => c.id === C.county)) C.county = C.counties[0]?.id ?? null;
+  try { if (C.county) sessionStorage.setItem(COURT_KEY, String(C.county)); } catch { /* private mode */ }
+  return C.county != null;
+}
 
 async function viewCourt() {
   const v = $('#view');
   if (!['admin', 'superuser', 'court'].includes(S.me.role)) { location.hash = 'caseload'; return; }
   loading(v);
+  const params = new URLSearchParams(location.search);
+  try {
+    if (!await pickCourt(params)) {
+      v.innerHTML = `<div class="page-head"><div><h1>Court</h1>
+        <p class="muted">No county has a court yet. Add one with tools/make_county.py, then it shows here.</p></div></div>`;
+      return;
+    }
+  } catch (e) { return failed(v, e); }
+  if (params.has('court_session') || params.has('court_county')) history.replaceState(null, '', `${location.pathname}#court`);
   // Back from Stripe's checkout: record what happened before showing anything.
-  const back = new URLSearchParams(location.search).get('court_session');
+  const back = params.get('court_session');
   if (back) {
-    history.replaceState(null, '', `${location.pathname}#court`);
-    try { await api('/api/court/billing/sync', { method: 'POST', body: JSON.stringify({ session_id: back }) });
+    try { await api(courtPath('/api/court/billing/sync'), { method: 'POST', body: JSON.stringify({ session_id: back }) });
       toast('Payment is set up. Thank you.'); }
     catch (e) { toast(e.message); }
   }
   let d, b;
-  try { [d, b] = await Promise.all([api('/api/court'), api('/api/court/billing').catch(e => ({ error: e.message }))]); }
+  try { [d, b] = await Promise.all([api(courtPath('/api/court')),
+    api(courtPath('/api/court/billing')).catch(e => ({ error: e.message }))]); }
   catch (e) { return failed(v, e); }
   const t = d.totals, bill = b.billing || d.billing;
   const tile = (value, label, tone = '', f = null) => `<button class="tile ${tone}" type="button" ${f !== null ? `data-cf="${f}"` : ''}>
     <span class="tv">${value}</span><span class="tk">${label}</span></button>`;
   v.innerHTML = `
     <div class="page-head"><div><h1>Court</h1>
-      <p class="muted">${esc(d.county.name)} · everyone the court has enrolled, and what it pays for ActionsCount+</p></div></div>
+      <p class="muted">${esc(d.county.name)} · everyone the court has enrolled, and what it pays for ActionsCount+</p></div>
+      ${C.counties && C.counties.length > 1 ? `<label class="court-pick"><span class="muted small">Showing</span>
+        <select id="courtCounty" aria-label="Which court">${C.counties.map(c =>
+          `<option value="${c.id}" ${c.id === d.county.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>` : ''}</div>
     <div class="tiles">
       ${tile(t.active, 'participants enrolled', '', '')}
       ${tile(t.met, 'on track this period', 'ok', 'met')}
@@ -1064,6 +1096,12 @@ async function viewCourt() {
   v.querySelector('.tiles').onclick = e => { const x = e.target.closest('[data-cf]'); if (x) setFilter(x.dataset.cf); };
   $('#courtSeg').onclick = e => { const x = e.target.closest('[data-cf]'); if (x) setFilter(x.dataset.cf); };
   $('#courtQ').oninput = e => { C.search = e.target.value; draw(); };
+  const pick = $('#courtCounty');
+  if (pick) pick.onchange = () => {
+    C.county = Number(pick.value); C.filter = ''; C.search = '';
+    try { sessionStorage.setItem(COURT_KEY, String(C.county)); } catch { /* private mode */ }
+    viewCourt();
+  };
   const open = e => { const tr = e.target.closest('tr[data-id]'); if (tr && (e.type === 'click' || e.key === 'Enter')) location.hash = `participant/${tr.dataset.id}`; };
   $('#courtRows').onclick = open; $('#courtRows').onkeydown = open;
   drawBilling(bill, b.invoices || [], b.error || b.problem);
@@ -1112,7 +1150,7 @@ function drawBilling(bill, invoices, problem) {
       : `<p class="muted small court-inv-msg">${bill.payments ? 'No invoices yet. The first one appears here once payment is set up.' : 'Invoices show here once payments are switched on.'}</p>`}`;
 
   const go = async (path, body) => {
-    const r = await api(path, { method: 'POST', body: JSON.stringify(body || {}) });
+    const r = await api(courtPath(path), { method: 'POST', body: JSON.stringify(body || {}) });
     if (r.url) { location.href = r.url; return; }
     drawBilling(r.billing, r.invoices || [], r.problem);
   };

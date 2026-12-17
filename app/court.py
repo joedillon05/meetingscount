@@ -191,8 +191,8 @@ def checkout_url(db: Session, row: CourtAccount, county: County, base_url: str,
         "line_items[0][quantity]": str(max(seats, 1)),
         "client_reference_id": f"county-{county.id}",
         "subscription_data[metadata][county_id]": str(county.id),
-        "success_url": f"{base_url}/officer?court_session={{CHECKOUT_SESSION_ID}}#court",
-        "cancel_url": f"{base_url}/officer#court",
+        "success_url": f"{base_url}/officer?court_session={{CHECKOUT_SESSION_ID}}&court_county={county.id}#court",
+        "cancel_url": f"{base_url}/officer?court_county={county.id}#court",
     }
     s = billing.get_client().post("/v1/checkout/sessions", data)
     return s["url"]
@@ -220,6 +220,7 @@ def start_invoicing(db: Session, row: CourtAccount, county: County, email: str, 
 
 
 def portal_url(row: CourtAccount, base_url: str) -> str:
+    # Back to this court's page, also for a superuser who opened another county's.
     """Stripe's billing portal: the card or bank account, past invoices, cancelling."""
     if not configured():
         raise HTTPException(409, "Payment is not set up on this server yet.")
@@ -227,7 +228,7 @@ def portal_url(row: CourtAccount, base_url: str) -> str:
         raise HTTPException(409, "There is no billing account for the court yet.")
     s = billing.get_client().post("/v1/billing_portal/sessions",
                                   {"customer": row.stripe_customer_id,
-                                   "return_url": f"{base_url}/officer#court"})
+                                   "return_url": f"{base_url}/officer?court_county={row.county_id}#court"})
     return s["url"]
 
 

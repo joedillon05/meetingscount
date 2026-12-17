@@ -48,6 +48,9 @@ main#view > * { min-width: 0; }
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .page-head h1 { font-size: 28px; letter-spacing: -.015em; font-weight: 600; line-height: 1.15; }
 .page-head p { margin-top: 4px; max-width: 70ch; }
+.court-pick { display: inline-flex; align-items: center; gap: 8px; }
+.court-pick select { font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); max-width: 320px; }
 .h2 { font-size: 16px; font-weight: 600; margin-bottom: 12px; }
 .h2.flush { margin: 0; }
 .back { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); text-decoration: none; font-weight: 500; font-size: 14px; }
