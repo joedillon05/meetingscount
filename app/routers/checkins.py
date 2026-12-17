@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import billing, confirming
+from ..limits import slow_down
 from ..auth import audit, client_ip, current_user
 from ..config import settings
 from ..db import get_db
@@ -59,6 +60,8 @@ def check_in(body: CheckInIn, request: Request, response: Response,
         raise HTTPException(404, "meeting not found")
     require_consent(user)
     billing.require_paid(db, user)
+    if not (body.at is not None and settings.DEMO):      # the demo simulator is not limited
+        slow_down("checkin", user)
 
     # A second tap on a meeting that already has a standing check-in returns
     # that check-in instead of making a new one. Retrying after a rejection
@@ -99,6 +102,7 @@ def check_out(checkin_id: int, body: CheckOutIn, db: Session = Depends(get_db),
     c = db.get(CheckIn, checkin_id)
     if not c or c.user_id != user.id:
         raise HTTPException(404, "check-in not found")
+    slow_down("checkout", user)
     m = db.get(Meeting, c.meeting_id)
     if c.status == CheckInStatus.rejected:
         raise HTTPException(409, "a check-in that was not confirmed has nothing to check out of")
@@ -161,6 +165,7 @@ def dispute(checkin_id: int, body: DisputeIn, request: Request,
     c = db.get(CheckIn, checkin_id)
     if not c or c.user_id != user.id:
         raise HTTPException(404, "check-in not found")
+    slow_down("note", user)
     d = Dispute(county_id=c.county_id, checkin_id=c.id, user_id=user.id,
                 message=body.message.strip())
     db.add(d)

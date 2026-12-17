@@ -88,6 +88,9 @@ class Settings:
     # $0.008 a number at Twilio's list price, and each number is looked up
     # once and kept for PHONE_LOOKUP_DAYS.
     PHONE_LOOKUP: bool = _bool("MC_PHONE_LOOKUP", True)
+    # How often one participant can check in, check out or add a note
+    # (app/limits.py). MC_ACTION_LIMITS=0 turns the limits off.
+    ACTION_LIMITS: bool = _bool("MC_ACTION_LIMITS", True)
     PHONE_LOOKUP_DAYS: int = int(os.environ.get("MC_PHONE_LOOKUP_DAYS", "180"))
 
     # Demo mode lists its accounts on the sign-in screen, so anyone who opens
