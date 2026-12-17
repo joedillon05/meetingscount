@@ -216,6 +216,9 @@ def test_a_court_pays_on_checkout_for_the_participants_it_has(client, ids, strip
     s = stripe.sessions[sid]
     assert s["quantity"] == _billable(cid) and s["metadata"] == str(cid)
     assert s["success_url"].startswith("https://app.example/officer?court_session=")
+    # Back from Stripe to this same court, also for a superuser who opened another county's.
+    assert s["success_url"].endswith(f"&court_county={cid}#court")
+    assert s["cancel_url"] == f"https://app.example/officer?court_county={cid}#court"
     cust = stripe.customers[s["customer"]]
     assert cust["email"] == "finance@county.gov" and cust["metadata[county_id]"] == str(cid)
 
@@ -231,6 +234,7 @@ def test_a_court_pays_on_checkout_for_the_participants_it_has(client, ids, strip
     assert client.post("/api/court/billing/checkout", json={}, headers=admin).status_code == 409
     r = client.post("/api/court/billing/portal", headers=admin)
     assert r.status_code == 200 and r.json()["url"].startswith("https://billing.stripe.com/")
+    assert stripe.calls[-1][2]["return_url"] == f"https://app.example/officer?court_county={cid}#court"
 
 
 def test_a_court_can_be_billed_by_invoice_and_pay_it_from_the_page(client, ids, stripe):
@@ -383,3 +387,58 @@ def test_an_admin_gives_a_clerk_a_login(client, ids):
     assert client.get("/api/me").json()["must_change_password"] is True
     client.cookies.clear()
     assert client.patch(f"/api/staff/{made['id']}", json={"active": False}, headers=admin).status_code == 200
+
+
+def _superuser():
+    db = SessionLocal()
+    su = db.scalar(select(User).where(User.role == Role.superuser))
+    if su is None:
+        su = User(name="Support", role=Role.superuser, county_id=None)
+        db.add(su)
+        db.commit()
+    sid = su.id
+    db.close()
+    return sid
+
+
+def test_a_superuser_gets_every_court_to_pick_from_but_not_the_self_pay_county(client, ids):
+    db = SessionLocal()
+    extra = County(name="Zeta County Test Court", state="MI", timezone="America/Detroit")
+    db.add(extra)
+    db.commit()
+    extra_id = extra.id
+    self_pay = db.scalar(select(County).where(County.self_serve.is_(True)))
+    self_pay_id = self_pay.id if self_pay else None
+    db.close()
+    try:
+        r = client.get("/api/court/counties", headers=as_(_superuser()))
+        assert r.status_code == 200
+        got = [c["id"] for c in r.json()["counties"]]
+        assert extra_id in got and _county_of(ids["admin"]) in got
+        assert self_pay_id not in got
+        assert r.json()["default"] in got
+        # and each one opens
+        assert client.get(f"/api/court?county_id={extra_id}",
+                          headers=as_(_superuser())).json()["county"]["id"] == extra_id
+    finally:
+        db = SessionLocal()
+        db.execute(delete(CourtAccount).where(CourtAccount.county_id == extra_id))
+        db.execute(delete(County).where(County.id == extra_id))
+        db.commit()
+        db.close()
+
+
+def test_an_admin_and_a_judge_only_ever_see_their_own_court(client, ids):
+    cid = _county_of(ids["admin"])
+    judge = next(u["id"] for u in client.get("/api/users").json()
+                 if u["role"] == "court" and "Alvarez" in u["name"])
+    for who in (ids["admin"], judge):
+        r = client.get("/api/court/counties", headers=as_(who))
+        assert r.status_code == 200, (who, r.text)
+        r = r.json()
+        assert [c["id"] for c in r["counties"]] == [cid] and r["default"] == cid
+
+
+def test_officers_cannot_list_courts(client, ids):
+    assert client.get("/api/court/counties", headers=as_(ids["officer"])).status_code == 403
+

@@ -66,6 +66,21 @@ def _email(raw: str | None) -> str | None:
     return mail.normalize(raw)
 
 
+@router.get("/counties")
+def counties(db: Session = Depends(get_db), user: User = Depends(require(*COURT_PAGE))):
+    """
+    The courts this person can open on the Court page. A superuser picks any
+    county with a court; everyone else has only their own.
+    """
+    q = select(County).where(County.self_serve.is_(False))
+    if user.role != Role.superuser:
+        q = q.where(County.id == user.county_id)
+    rows = db.scalars(q.order_by(County.name)).all()
+    return {"counties": [{"id": c.id, "name": c.name} for c in rows],
+            "default": user.county_id if any(c.id == user.county_id for c in rows) else
+            (rows[0].id if rows else None)}
+
+
 @router.get("")
 def overview(request: Request, county_id: int | None = None, db: Session = Depends(get_db),
              user: User = Depends(require(*COURT_PAGE))):
