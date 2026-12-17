@@ -1,0 +1,33 @@
+# Runs the test suite and the database migrations on every pull request and
+# on every push to main, so a change that breaks either shows a red X on the
+# PR before anyone merges it. No secrets: tests never call Stripe or Twilio.
+name: tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"        # the same as the Dockerfile
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Migrations run on an empty database
+        run: |
+          MC_DATABASE_URL="sqlite:///$RUNNER_TEMP/migrate.db" alembic upgrade head
+      - name: Tests
+        run: python -m pytest -q
