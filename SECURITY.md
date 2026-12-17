@@ -24,6 +24,7 @@ affects anyone's compliance. The court sees outcomes; it does not get a map.
 | Second factor | Authenticator app (TOTP, RFC 6238), per account, required at sign-in once on | `app/security.py`, account menu |
 | Participant sign-in | Phone number and a six-digit code: single use, one hour, dead after five wrong guesses, stored as a keyed hash. Sent by text when Twilio is set up, otherwise read out by the officer. The reply never says whether a number is known | `app/routers/auth.py` |
 | Brute force | Account locks for 15 minutes after 5 failures; rate limits per address and per account on every sign-in path | `app/security.too_many` |
+| Flooding | A participant can check in or check out 20 times in 15 minutes and 60 times a day, and add 10 notes in 15 minutes and 30 a day. Past that the app answers 429 with when to try again, so a script with one session cannot bury the review queue. Staff are not limited | `app/limits.py`, `MC_ACTION_LIMITS` |
 | Account enumeration | A wrong password and an unknown email give the same message; asking for a participant code never reveals whether the number is known | `app/routers/auth.py` |
 | Sessions | Random token in an HttpOnly, SameSite, https-only cookie. Only the token's hash is stored, so a database dump cannot be used to sign in | `app/auth.py` |
 | Session limits | Staff: 12 hours, ended after 30 idle minutes. Participants: 30 days on their own phone | `MC_STAFF_*`, `MC_PARTICIPANT_SESSION_DAYS` |
